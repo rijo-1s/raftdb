@@ -1,0 +1,12 @@
+# Never voluntarily evict more than one node: a 3-node Raft cluster loses
+# quorum at 2 down.
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: raftdb
+  namespace: raftdb
+spec:
+  maxUnavailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: raftdb

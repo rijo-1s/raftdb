@@ -1,0 +1,23 @@
+# Headless service: gives every pod a stable DNS name
+#   raftdb-N.raftdb.raftdb.svc.cluster.local
+# publishNotReadyAddresses is REQUIRED for Raft: pods must resolve each other
+# before any of them is Ready, otherwise a fresh cluster can never form quorum.
+apiVersion: v1
+kind: Service
+metadata:
+  name: raftdb
+  namespace: raftdb
+  labels:
+    app.kubernetes.io/name: raftdb
+spec:
+  clusterIP: None
+  publishNotReadyAddresses: true
+  selector:
+    app.kubernetes.io/name: raftdb
+  ports:
+    - name: grpc
+      port: 6001
+      targetPort: grpc
+    - name: metrics
+      port: 9100
+      targetPort: metrics
