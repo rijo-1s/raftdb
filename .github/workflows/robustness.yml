@@ -1,0 +1,106 @@
+# Long-running robustness checks. They run on GitHub's free hosted runners (free
+# for public repositories), so nothing heavy runs on your own machine.
+# Nightly on main, or start it by hand from the Actions tab.
+name: robustness
+
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+    inputs:
+      soak_minutes:
+        description: "Kubernetes chaos soak length in minutes (max about 240)"
+        default: "30"
+        required: false
+      sim_seeds:
+        description: "Number of simulation seeds"
+        default: "400"
+        required: false
+
+concurrency:
+  group: robustness
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  sim-seeds:
+    name: simulations and property tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y protobuf-compiler
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Linearizability simulation
+        env:
+          RAFTDB_SIM_SEEDS: ${{ inputs.sim_seeds || '400' }}
+        run: cargo test -p kv --test linearizability
+      - name: Crash-recovery simulation
+        env:
+          RAFTDB_SIM_SEEDS: ${{ inputs.sim_seeds || '400' }}
+        run: cargo test -p storage --test node_crash_recovery
+      - name: Property tests and decoder fuzz loops
+        env:
+          PROPTEST_CASES: "5000"
+        run: cargo test -p raftdb-fuzz --release
+
+  native-scripts:
+    name: real-process checks (kill -9, fsync failure, TLS, disk full)
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y protobuf-compiler
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo build --release
+      - name: crash_restart_check
+        run: bash scripts/crash_restart_check.sh
+      - name: fsync_failure_check
+        if: always()
+        run: bash scripts/fsync_failure_check.sh
+      - name: tls_review
+        if: always()
+        run: bash scripts/tls_review.sh
+      - name: disk_full_check
+        if: always()
+        run: sudo -E bash scripts/disk_full_check.sh
+
+  k8s-soak:
+    name: kubernetes chaos soak
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    env:
+      SOAK_MINUTES: ${{ inputs.soak_minutes || '30' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Build image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          load: true
+          tags: raftdb:dev
+          provenance: false
+          sbom: false
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - uses: helm/kind-action@v1
+        with:
+          install_only: true
+      - name: Deploy and smoke test
+        run: SKIP_BUILD=1 ./scripts/k8s_smoke.sh
+      - name: Chaos soak
+        run: DURATION_SECONDS=$((SOAK_MINUTES * 60)) ./scripts/k8s_chaos.sh
+      - name: Upload artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: chaos-out
+          path: chaos-out/

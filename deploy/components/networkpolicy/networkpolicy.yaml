@@ -1,0 +1,31 @@
+# Only raftdb pods and pods labelled raftdb.io/client=true may reach the gRPC
+# port. The metrics/health port is reachable from pods in this namespace only
+# (add a namespaceSelector rule if Prometheus runs in another namespace).
+# Needs a CNI that enforces NetworkPolicy (Calico, Cilium, ...).
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: raftdb
+  namespace: raftdb
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: raftdb
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: raftdb
+        - podSelector:
+            matchLabels:
+              raftdb.io/client: "true"
+      ports:
+        - protocol: TCP
+          port: 6001
+    - from:
+        - podSelector: {}
+      ports:
+        - protocol: TCP
+          port: 9100

@@ -27,6 +27,7 @@ spec:
         app.kubernetes.io/name: raftdb
     spec:
       terminationGracePeriodSeconds: 30
+      automountServiceAccountToken: false
       securityContext:
         runAsNonRoot: true
         runAsUser: 10001

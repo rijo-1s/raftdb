@@ -1,0 +1,61 @@
+# Test-only pod used by scripts/k8s_chaos.sh. It writes numbered keys in a loop
+# and records which writes were ACKNOWLEDGED (acked.log) and which were not
+# (failed.log). It is never part of a real deployment.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: raftdb-writer
+  namespace: raftdb
+  labels:
+    app.kubernetes.io/name: raftdb-writer
+    raftdb.io/client: "true"
+spec:
+  restartPolicy: Never
+  automountServiceAccountToken: false
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 10001
+    runAsGroup: 10001
+    seccompProfile:
+      type: RuntimeDefault
+  containers:
+    - name: writer
+      image: raftdb:dev
+      imagePullPolicy: IfNotPresent
+      command: ["/bin/sh", "-c"]
+      args:
+        - |
+          : > /work/acked.log
+          : > /work/failed.log
+          i=0
+          while [ ! -f /work/stop ]; do
+            i=$((i+1))
+            if timeout 20 raftdb put --cluster "$CL" "k-$i" "v-$i-end" >/dev/null 2>&1 </dev/null; then
+              echo "$i" >> /work/acked.log
+            else
+              echo "$i" >> /work/failed.log
+            fi
+            sleep "$PAUSE"
+          done
+          touch /work/done
+          exec sleep 86400
+      env:
+        - name: CL
+          value: "1=raftdb-0.raftdb.raftdb.svc.cluster.local:6001,2=raftdb-1.raftdb.raftdb.svc.cluster.local:6001,3=raftdb-2.raftdb.raftdb.svc.cluster.local:6001"
+        - name: PAUSE
+          value: "__PAUSE__"
+      securityContext:
+        allowPrivilegeEscalation: false
+        readOnlyRootFilesystem: true
+        capabilities:
+          drop: ["ALL"]
+      volumeMounts:
+        - name: work
+          mountPath: /work
+        - name: tmp
+          mountPath: /tmp
+  volumes:
+    - name: work
+      emptyDir: {}
+    - name: tmp
+      emptyDir: {}
