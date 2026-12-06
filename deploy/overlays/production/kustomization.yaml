@@ -33,6 +33,11 @@ patches:
       - op: replace
         path: /spec/volumeClaimTemplates/0/spec/resources/requests/storage
         value: 20Gi
+      - op: add
+        path: /spec/template/spec/containers/0/env/-
+        value:
+          name: RAFTDB_EXTRA_ARGS
+          value: "--min-free-mb 1024"
       # Pick a fast, fsync-honouring storage class for your cluster, e.g.:
       # - op: add
       #   path: /spec/volumeClaimTemplates/0/spec/storageClassName
