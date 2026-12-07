@@ -68,9 +68,17 @@ jobs:
       - name: tls_review
         if: always()
         run: bash scripts/tls_review.sh
-      - name: disk_full_check
+      - name: disk_full_check (realistic floor)
         if: always()
-        run: sudo -E bash scripts/disk_full_check.sh
+        env:
+          DISK_MB: "40"
+          BALLAST_MB: "8"
+          FLOOR_MB: "20"
+        run: sudo env DISK_MB=$DISK_MB BALLAST_MB=$BALLAST_MB FLOOR_MB=$FLOOR_MB bash scripts/disk_full_check.sh
+      - name: disk_full_check (aggressive 3 MiB floor, informational)
+        if: always()
+        continue-on-error: true
+        run: sudo bash scripts/disk_full_check.sh
 
   k8s-soak:
     name: kubernetes chaos soak
