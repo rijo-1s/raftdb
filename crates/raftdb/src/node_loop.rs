@@ -295,6 +295,7 @@ pub fn spawn(
         disk,
         data_dir,
         last_disk_poll: Instant::now(),
+        bytes_since_disk_poll: 0,
         last_free_bytes,
     };
     let handle = tokio::spawn(node_loop.run(rx));
@@ -415,6 +416,8 @@ struct NodeLoop {
     disk: DiskGuard,
     data_dir: Option<std::path::PathBuf>,
     last_disk_poll: Instant,
+    /// Bytes of client commands accepted since free space was last read.
+    bytes_since_disk_poll: u64,
     last_free_bytes: u64,
     /// Diagnostics: when this node last received an AppendEntries.
     last_leader_msg: Instant,
@@ -828,7 +831,29 @@ impl NodeLoop {
         if !self.disk.enabled() || self.last_disk_poll.elapsed() < Duration::from_secs(1) {
             return;
         }
+        self.sample_disk();
+    }
+
+    /// Count accepted write bytes and read free space early once enough have
+    /// arrived to matter against the floor. A fast writer can otherwise use up
+    /// the whole margin between two one-second polls and fill the volume
+    /// before protection engages. The threshold is an eighth of the floor, so
+    /// there is ample room for log framing, replication and compaction.
+    fn note_write_bytes(&mut self, n: usize) {
+        if !self.disk.enabled() {
+            return;
+        }
+        self.bytes_since_disk_poll = self.bytes_since_disk_poll.saturating_add(n as u64);
+        if self.bytes_since_disk_poll >= (self.disk.min_free() / 8).max(1) {
+            self.sample_disk();
+        }
+    }
+
+    /// Read free space now and update protection. Called by `poll_disk`
+    /// (at most once a second) and early by `note_write_bytes`.
+    fn sample_disk(&mut self) {
         self.last_disk_poll = Instant::now();
+        self.bytes_since_disk_poll = 0;
         let Some(free) = self.data_dir.as_deref().and_then(diskguard::free_bytes) else {
             return;
         };
@@ -854,6 +879,7 @@ impl NodeLoop {
             let _ = respond.send(Err(self.not_leader_error()));
             return;
         }
+        self.note_write_bytes(cmd.len());
         if self.disk.protected() {
             self.metrics.inc_writes_disk_full();
             let _ = respond.send(Err(ClientError {
