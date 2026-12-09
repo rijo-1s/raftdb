@@ -1,0 +1,12 @@
+# Backups land here. For real disaster recovery also copy them off-cluster
+# (object storage in another zone); a volume in the same cluster is not enough.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: raftdb-backups
+  namespace: raftdb
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 10Gi

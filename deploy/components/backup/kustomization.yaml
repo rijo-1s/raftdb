@@ -1,0 +1,7 @@
+# Scheduled backups with a built-in restore drill. Assumes the TLS component
+# (it mounts the Secret raftdb-client-tls).
+apiVersion: kustomize.config.k8s.io/v1alpha1
+kind: Component
+resources:
+  - pvc.yaml
+  - cronjob.yaml
