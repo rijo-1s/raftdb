@@ -9,7 +9,7 @@ components:
 images:
   - name: raftdb
     newName: ghcr.io/rijo-1s/raftdb
-    newTag: v0.1.0   # create this tag first: git tag v0.1.0 && git push origin v0.1.0
+    newTag: v0.2.0   # create this tag first: git tag v0.1.0 && git push origin v0.1.0
 patches:
   - target:
       kind: StatefulSet
