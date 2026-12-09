@@ -44,10 +44,33 @@ ready_pods() {
   echo "${n:-0}"
 }
 
+# When a recovery takes longer than SLOW_SECONDS (default 45), save the state of
+# all pods once, while the problem is still happening. The files land in
+# $OUT/slow-recovery-*.txt and are uploaded with the other artifacts.
+slow_dump() {
+  local f
+  f="$OUT/slow-recovery-$(date -u +%H%M%S).txt"
+  log "recovery is slow (over ${SLOW_SECONDS:-45}s); saving pod state to $f"
+  {
+    echo "== pods"; kubectl -n "$NS" get pods -o wide
+    echo "== events (last 40)"; kubectl -n "$NS" get events --sort-by=.lastTimestamp | tail -40
+    local i
+    for i in $(seq 0 $((REPLICAS - 1))); do
+      echo "== describe raftdb-$i"; kubectl -n "$NS" describe pod "raftdb-$i" | tail -40
+      echo "== logs raftdb-$i (last 60 lines)"; kubectl -n "$NS" logs "raftdb-$i" --tail=60 2>&1
+    done
+  } > "$f" 2>&1 || true
+}
+
 wait_all_ready() {
+  local start=$SECONDS dumped=0
   local deadline=$((SECONDS + ${1:-300}))
   while [ "$SECONDS" -lt "$deadline" ]; do
     [ "$(ready_pods)" -eq "$REPLICAS" ] && return 0
+    if [ "$dumped" -eq 0 ] && [ $((SECONDS - start)) -ge "${SLOW_SECONDS:-45}" ]; then
+      dumped=1
+      slow_dump
+    fi
     sleep 3
   done
   return 1
