@@ -1,0 +1,31 @@
+# Mutual TLS for all gRPC traffic (node-to-node and clients).
+# Needs the Secret raftdb-tls (ca.pem, node.pem, node.key); see
+# scripts/k8s_tls_certs.sh. Switching a running plaintext cluster to TLS needs
+# a full restart (docs/tls.md), so apply this to a new cluster or plan downtime.
+# The metrics/health port stays plain HTTP for the kubelet probes; restrict it
+# with the networkpolicy component.
+apiVersion: kustomize.config.k8s.io/v1alpha1
+kind: Component
+patches:
+  - target:
+      kind: StatefulSet
+      name: raftdb
+    patch: |-
+      - op: add
+        path: /spec/template/spec/volumes/-
+        value:
+          name: tls
+          secret:
+            secretName: raftdb-tls
+            defaultMode: 256
+      - op: add
+        path: /spec/template/spec/containers/0/volumeMounts/-
+        value:
+          name: tls
+          mountPath: /tls
+          readOnly: true
+      - op: add
+        path: /spec/template/spec/containers/0/env/-
+        value:
+          name: TLS_DIR
+          value: /tls

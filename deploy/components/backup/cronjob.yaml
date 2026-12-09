@@ -1,0 +1,100 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: raftdb-backup
+  namespace: raftdb
+spec:
+  schedule: "17 */6 * * *"
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 600
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 5
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      activeDeadlineSeconds: 900
+      template:
+        metadata:
+          labels:
+            app.kubernetes.io/name: raftdb-backup
+            raftdb.io/client: "true"
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            runAsGroup: 10001
+            fsGroup: 10001
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: backup
+              image: raftdb:dev
+              imagePullPolicy: IfNotPresent
+              command: ["/bin/sh", "-c"]
+              args:
+                - |
+                  set -eu
+                  STAMP=$(date -u +%Y%m%dT%H%M%SZ)
+                  FILE="/backups/raftdb-$STAMP.bak"
+                  TLS="--tls-ca /client-tls/ca.pem --tls-cert /client-tls/client.pem --tls-key /client-tls/client.key"
+                  ok=0
+                  for i in 0 1 2; do
+                    ADDR="raftdb-$i.$SERVICE.$NAMESPACE.svc.cluster.local:6001"
+                    if raftdb backup --addr "$ADDR" --out "$FILE" $TLS; then ok=1; break; fi
+                    echo "backup from $ADDR failed, trying the next node" >&2
+                  done
+                  [ "$ok" = 1 ] || { echo "no node could produce a backup" >&2; exit 1; }
+                  # Restore drill: rebuild a data directory from the file in an empty
+                  # scratch dir. It reopens the data with the real WAL code, so a
+                  # corrupt or unusable backup fails this job instead of surprising
+                  # you during a disaster.
+                  rm -rf /scratch/drill && mkdir /scratch/drill
+                  raftdb restore --backup "$FILE" --data-dir /scratch/drill --node-id 1
+                  rm -rf /scratch/drill
+                  find /backups -name 'raftdb-*.bak' -mtime +"$RETENTION_DAYS" -delete
+                  echo "backup ok: $FILE"
+                  ls -l /backups
+              env:
+                - name: NAMESPACE
+                  valueFrom:
+                    fieldRef:
+                      fieldPath: metadata.namespace
+                - name: SERVICE
+                  value: raftdb
+                - name: RETENTION_DAYS
+                  value: "7"
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: ["ALL"]
+              resources:
+                requests:
+                  cpu: 100m
+                  memory: 128Mi
+                limits:
+                  memory: 1Gi
+              volumeMounts:
+                - name: backups
+                  mountPath: /backups
+                - name: client-tls
+                  mountPath: /client-tls
+                  readOnly: true
+                - name: scratch
+                  mountPath: /scratch
+                - name: tmp
+                  mountPath: /tmp
+          volumes:
+            - name: backups
+              persistentVolumeClaim:
+                claimName: raftdb-backups
+            - name: client-tls
+              secret:
+                secretName: raftdb-client-tls
+                defaultMode: 256
+            - name: scratch
+              emptyDir: {}
+            - name: tmp
+              emptyDir: {}

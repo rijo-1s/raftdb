@@ -4,6 +4,8 @@ resources:
   - ../../base
 components:
   - ../../components/networkpolicy
+  - ../../components/tls
+  - ../../components/backup
 images:
   - name: raftdb
     newName: ghcr.io/rijo-1s/raftdb
