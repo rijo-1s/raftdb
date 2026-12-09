@@ -1,0 +1,22 @@
+# Scrapes every pod through the headless Service. The Service publishes
+# not-ready pods too, so a node that is up but not ready is still visible
+# (node_ready == 0) instead of silently disappearing from the targets.
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: raftdb
+  namespace: raftdb
+  labels:
+    app.kubernetes.io/name: raftdb
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: raftdb
+  namespaceSelector:
+    matchNames:
+      - raftdb
+  endpoints:
+    - port: metrics
+      path: /metrics
+      interval: 15s
+      scrapeTimeout: 10s

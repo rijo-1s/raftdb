@@ -1,0 +1,8 @@
+# Production plus Prometheus Operator monitoring. Use this instead of
+# deploy/overlays/production once the Prometheus Operator CRDs are installed.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../production
+components:
+  - ../../components/monitoring

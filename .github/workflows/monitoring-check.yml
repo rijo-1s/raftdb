@@ -1,0 +1,32 @@
+name: monitoring-check
+
+on:
+  pull_request:
+    paths:
+      - "deploy/components/monitoring/**"
+      - "deploy/overlays/production-monitoring/**"
+      - "scripts/check_alert_rules.py"
+      - ".github/workflows/monitoring-check.yml"
+  push:
+    branches: [main]
+    paths:
+      - "deploy/components/monitoring/**"
+      - "deploy/overlays/production-monitoring/**"
+      - "scripts/check_alert_rules.py"
+      - ".github/workflows/monitoring-check.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  rules:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install promql-parser pyyaml
+      - name: Alert expressions parse and rules are well-formed
+        run: python scripts/check_alert_rules.py
+      - name: Overlay renders
+        run: kubectl kustomize deploy/overlays/production-monitoring > /dev/null

@@ -1,0 +1,16 @@
+# Needs the Prometheus Operator CRDs (ServiceMonitor, PrometheusRule), as
+# installed by kube-prometheus-stack. Alerts about restarts and backups also
+# need kube-state-metrics (included in kube-prometheus-stack).
+#
+# Your Prometheus only picks these up if their labels match its
+# serviceMonitorSelector / ruleSelector. With kube-prometheus-stack that is
+# usually   release: <helm release name>   Uncomment and set it here:
+apiVersion: kustomize.config.k8s.io/v1alpha1
+kind: Component
+resources:
+  - servicemonitor.yaml
+  - prometheusrule.yaml
+# labels:
+#   - pairs:
+#       release: kube-prometheus-stack
+#     includeSelectors: false
