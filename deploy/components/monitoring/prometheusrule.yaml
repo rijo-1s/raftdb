@@ -1,0 +1,203 @@
+# Metric names come from a real /metrics scrape of raftdb (54 metrics).
+# Thresholds marked "tune" are starting points: look at your normal values
+# first. Rules that assume 3 replicas say so in the description.
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: raftdb
+  namespace: raftdb
+  labels:
+    app.kubernetes.io/name: raftdb
+spec:
+  groups:
+    - name: raftdb.availability
+      rules:
+        - alert: RaftdbNoLeader
+          expr: (sum(raft_is_leader{job="raftdb"}) or vector(0)) == 0
+          for: 1m
+          labels:
+            severity: critical
+          annotations:
+            summary: "raftdb has no leader"
+            description: "No node has reported being leader for 1 minute, so writes are failing. Check pod status and node logs."
+        - alert: RaftdbQuorumAtRisk
+          expr: (count(node_ready{job="raftdb"} == 1) or vector(0)) < 2
+          for: 1m
+          labels:
+            severity: critical
+          annotations:
+            summary: "Fewer than 2 raftdb nodes are ready"
+            description: "A 3-node cluster needs 2 ready nodes for quorum. For 5 replicas change the threshold to 3."
+        - alert: RaftdbNodeDown
+          expr: up{job="raftdb"} == 0
+          for: 2m
+          labels:
+            severity: warning
+          annotations:
+            summary: "raftdb node {{ $labels.pod }} cannot be scraped"
+            description: "Prometheus has failed to scrape {{ $labels.pod }} for 2 minutes. The pod may be down or its metrics port blocked."
+        - alert: RaftdbNodeNotReady
+          expr: node_ready{job="raftdb"} == 0
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "raftdb node {{ $labels.pod }} is not ready"
+            description: "/readyz has been failing for 5 minutes on node {{ $labels.node }}. It cannot serve or redirect clients."
+        - alert: RaftdbNodeUnhealthy
+          expr: node_healthy{job="raftdb"} == 0
+          for: 2m
+          labels:
+            severity: critical
+          annotations:
+            summary: "raftdb node {{ $labels.pod }} is unhealthy"
+            description: "/healthz is failing on node {{ $labels.node }} (the node loop has stopped making progress). Kubernetes will restart it if the probe keeps failing."
+        - alert: RaftdbMultipleLeaders
+          expr: sum(raft_is_leader{job="raftdb"}) > 1
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "More than one raftdb node believes it is leader"
+            description: "Two leaders can overlap for a moment after a failover, but not for 5 minutes. Check for a partitioned node."
+        - alert: RaftdbFrequentElections
+          expr: increase(raft_elections_started_total{job="raftdb"}[10m]) > 3
+          labels:
+            severity: warning
+          annotations:
+            summary: "raftdb node {{ $labels.pod }} keeps starting elections"
+            description: "More than 3 elections in 10 minutes on node {{ $labels.node }}. Look for network trouble, CPU starvation or slow disks (tune)."
+        - alert: RaftdbLeaderChurn
+          expr: sum(increase(raft_leader_changes_total{job="raftdb"}[15m])) > 3
+          labels:
+            severity: warning
+          annotations:
+            summary: "raftdb leadership keeps changing"
+            description: "More than 3 leader changes in 15 minutes (tune). Expect some during planned restarts."
+
+    - name: raftdb.replication
+      rules:
+        - alert: RaftdbApplyLag
+          expr: raft_apply_lag{job="raftdb"} > 500
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "raftdb node {{ $labels.pod }} is behind applying committed entries"
+            description: "Committed but not yet applied entries have been above 500 for 5 minutes on node {{ $labels.node }} (tune). /readyz also fails when this lag gets too large."
+        - alert: RaftdbWritesBacklog
+          expr: kv_pending_writes{job="raftdb"} > 4096
+          for: 2m
+          labels:
+            severity: warning
+          annotations:
+            summary: "raftdb write backlog is growing on {{ $labels.pod }}"
+            description: "More than 4096 writes are queued or in flight. The default limit is 8192, after which writes are shed with a server-overloaded error."
+        - alert: RaftdbWritesShed
+          expr: increase(kv_writes_overloaded_total{job="raftdb"}[5m]) > 0
+          labels:
+            severity: warning
+          annotations:
+            summary: "raftdb is rejecting writes because it is overloaded"
+            description: "Writes were shed on node {{ $labels.node }} in the last 5 minutes because too many were already in flight."
+        - alert: RaftdbWriteTimeouts
+          expr: increase(kv_writes_timed_out_total{job="raftdb"}[10m]) > 5
+          labels:
+            severity: warning
+          annotations:
+            summary: "raftdb writes are timing out"
+            description: "More than 5 writes timed out on node {{ $labels.node }} in 10 minutes. Their outcome is unknown, so clients must not assume they failed (tune)."
+
+    - name: raftdb.storage
+      rules:
+        - alert: RaftdbWritesProtected
+          expr: node_writes_protected{job="raftdb"} == 1
+          for: 1m
+          labels:
+            severity: critical
+          annotations:
+            summary: "raftdb node {{ $labels.pod }} is refusing writes: disk nearly full"
+            description: "Free space is below the --min-free-mb floor, so client writes are rejected. Grow the volume or free space; it recovers by itself."
+        - alert: RaftdbDiskLow
+          expr: node_disk_min_free_bytes{job="raftdb"} > 0 and node_disk_free_bytes{job="raftdb"} < 2 * node_disk_min_free_bytes{job="raftdb"}
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: "raftdb node {{ $labels.pod }} is within 2x of its free-space floor"
+            description: "Free space is under twice the floor. Writes will be refused when it reaches the floor."
+        - alert: RaftdbDiskFillingUp
+          expr: node_disk_min_free_bytes{job="raftdb"} > 0 and predict_linear(node_disk_free_bytes{job="raftdb"}[6h], 24 * 3600) < node_disk_min_free_bytes{job="raftdb"}
+          for: 30m
+          labels:
+            severity: warning
+          annotations:
+            summary: "raftdb node {{ $labels.pod }} will hit its free-space floor within 24 hours"
+            description: "At the rate of the last 6 hours the data volume reaches the floor within a day. Grow the volume or reduce the data."
+        - alert: RaftdbWalFsyncErrors
+          expr: increase(raft_wal_fsync_errors_total{job="raftdb"}[10m]) > 0
+          labels:
+            severity: critical
+          annotations:
+            summary: "raftdb node {{ $labels.pod }} had a WAL write or fsync failure"
+            description: "A failed WAL append poisons the WAL and the node stops. Check the disk, then let the node restart into recovery."
+        - alert: RaftdbEnginePoisoned
+          expr: lsm_poisoned{job="raftdb"} == 1
+          labels:
+            severity: critical
+          annotations:
+            summary: "raftdb storage engine on {{ $labels.pod }} refuses work after an I/O error"
+            description: "The LSM engine hit an I/O error and stopped. Investigate the disk and restart the node."
+        - alert: RaftdbLsmBacklog
+          expr: lsm_l0_files{job="raftdb"} > 20
+          for: 15m
+          labels:
+            severity: warning
+          annotations:
+            summary: "raftdb node {{ $labels.pod }} has a compaction backlog"
+            description: "More than 20 level-0 SSTables for 15 minutes (tune after checking your normal value). Compaction is not keeping up with writes."
+
+    - name: raftdb.tls
+      rules:
+        - alert: RaftdbCertExpiresSoon
+          expr: tls_cert_expires_in_seconds{job="raftdb"} < 14 * 24 * 3600
+          for: 1h
+          labels:
+            severity: warning
+          annotations:
+            summary: "raftdb certificate on {{ $labels.pod }} expires in under 14 days"
+            description: "Rotate it: replace the Secret and restart the pods one at a time. Certificates are read only at startup."
+        - alert: RaftdbCertExpiresCritical
+          expr: tls_cert_expires_in_seconds{job="raftdb"} < 3 * 24 * 3600
+          for: 10m
+          labels:
+            severity: critical
+          annotations:
+            summary: "raftdb certificate on {{ $labels.pod }} expires in under 3 days"
+            description: "Rotate it now. After expiry the nodes cannot talk to each other."
+
+    - name: raftdb.kubernetes
+      rules:
+        - alert: RaftdbPodRestarting
+          expr: increase(kube_pod_container_status_restarts_total{namespace="raftdb", pod=~"raftdb-[0-9]+"}[30m]) > 2
+          labels:
+            severity: warning
+          annotations:
+            summary: "raftdb pod {{ $labels.pod }} keeps restarting"
+            description: "More than 2 restarts in 30 minutes. A restart after a WAL or fsync error is by design, so look at the previous container's logs."
+        - alert: RaftdbBackupFailed
+          expr: kube_job_status_failed{namespace="raftdb", job_name=~"raftdb-backup.*"} > 0
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: "A raftdb backup job failed"
+            description: "Job {{ $labels.job_name }} failed. The job also runs a restore drill, so a failure can mean the backup could not be restored."
+        - alert: RaftdbBackupStale
+          expr: time() - kube_cronjob_status_last_successful_time{namespace="raftdb", cronjob="raftdb-backup"} > 13 * 3600
+          for: 10m
+          labels:
+            severity: critical
+          annotations:
+            summary: "No successful raftdb backup for over 13 hours"
+            description: "The schedule is every 6 hours, so two runs in a row have failed or not run."
