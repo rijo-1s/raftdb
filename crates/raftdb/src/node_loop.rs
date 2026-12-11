@@ -1065,7 +1065,14 @@ impl NodeLoop {
         };
         let node = self.kv.raft.id;
         let client = self.peer_clients.entry(env.to).or_insert_with(|| {
-            let endpoint = Endpoint::from_shared(addr).expect("invalid peer address");
+            let endpoint = Endpoint::from_shared(addr)
+                .expect("invalid peer address")
+                // A peer whose address stops answering (for example the IP of a
+                // pod that was just deleted) must fail fast, so the next attempt
+                // re-resolves DNS and reaches the replacement. Without a limit
+                // the operating system's own connect timeout (about two minutes)
+                // applies and the peer stays unreachable for that long.
+                .connect_timeout(Duration::from_secs(3));
             // Plaintext unless TLS was configured (and validated) at startup.
             let endpoint =
                 crate::tls::apply(endpoint).expect("TLS config was validated at startup");
