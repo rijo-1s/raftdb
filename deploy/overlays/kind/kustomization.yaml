@@ -6,3 +6,17 @@ images:
   - name: raftdb
     newName: raftdb
     newTag: dev
+patches:
+  - target:
+      kind: StatefulSet
+      name: raftdb
+    patch: |-
+      - op: add
+        path: /spec/template/spec/affinity
+        value:
+          podAntiAffinity:
+            requiredDuringSchedulingIgnoredDuringExecution:
+              - topologyKey: kubernetes.io/hostname
+                labelSelector:
+                  matchLabels:
+                    app.kubernetes.io/name: raftdb
