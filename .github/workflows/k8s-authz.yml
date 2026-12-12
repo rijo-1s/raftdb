@@ -1,0 +1,65 @@
+name: k8s-authz
+
+on:
+  pull_request:
+    paths:
+      - "Dockerfile"
+      - "deploy/**"
+      - "scripts/k8s_*.sh"
+      - "crates/**"
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - ".github/workflows/k8s-authz.yml"
+  push:
+    branches: [main]
+    paths:
+      - "Dockerfile"
+      - "deploy/**"
+      - "scripts/k8s_*.sh"
+      - "crates/**"
+      - "Cargo.toml"
+      - "Cargo.lock"
+      - ".github/workflows/k8s-authz.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: k8s-authz-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  authz:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Build image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          load: true
+          tags: raftdb:dev
+          provenance: false
+          sbom: false
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - uses: helm/kind-action@v1
+        with:
+          install_only: true
+
+      - name: Authorization test (roles, refusals, failover, backup)
+        run: SKIP_BUILD=1 ./scripts/k8s_authz_smoke.sh
+
+      - name: Diagnostics
+        if: failure()
+        run: |
+          kubectl -n raftdb get pods,pvc,jobs,configmap -o wide || true
+          kubectl -n raftdb describe pods || true
+          for p in raftdb-0 raftdb-1 raftdb-2; do echo "--- $p"; kubectl -n raftdb logs "$p" --tail=200 || true; done
+          kubectl -n raftdb logs job/authz-smoke-backup || true

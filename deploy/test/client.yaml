@@ -1,0 +1,42 @@
+# Test-only pod holding several client certificates (admin, read-only, an
+# unlisted one) so scripts/k8s_authz_smoke.sh can check what each may do.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: raftdb-test-client
+  namespace: raftdb
+  labels:
+    app.kubernetes.io/name: raftdb-test-client
+    raftdb.io/client: "true"
+spec:
+  restartPolicy: Never
+  automountServiceAccountToken: false
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 10001
+    runAsGroup: 10001
+    seccompProfile:
+      type: RuntimeDefault
+  containers:
+    - name: client
+      image: raftdb:dev
+      imagePullPolicy: IfNotPresent
+      command: ["/bin/sh", "-c", "exec sleep 86400"]
+      securityContext:
+        allowPrivilegeEscalation: false
+        readOnlyRootFilesystem: true
+        capabilities:
+          drop: ["ALL"]
+      volumeMounts:
+        - name: clients
+          mountPath: /clients
+          readOnly: true
+        - name: tmp
+          mountPath: /tmp
+  volumes:
+    - name: clients
+      secret:
+        secretName: raftdb-test-clients
+        defaultMode: 256
+    - name: tmp
+      emptyDir: {}
