@@ -1,0 +1,29 @@
+# Role-based authorization (docs/authorization.md). Needs the TLS component and
+# the ConfigMap raftdb-authz (key authz.txt); see scripts/k8s_authz.sh.
+# Fingerprints are public, so a ConfigMap is fine. After editing it, wait for
+# the volume to sync (about a minute), then send SIGHUP to each node.
+apiVersion: kustomize.config.k8s.io/v1alpha1
+kind: Component
+patches:
+  - target:
+      kind: StatefulSet
+      name: raftdb
+    patch: |-
+      - op: add
+        path: /spec/template/spec/volumes/-
+        value:
+          name: authz
+          configMap:
+            name: raftdb-authz
+            defaultMode: 292
+      - op: add
+        path: /spec/template/spec/containers/0/volumeMounts/-
+        value:
+          name: authz
+          mountPath: /authz
+          readOnly: true
+      - op: add
+        path: /spec/template/spec/containers/0/env/-
+        value:
+          name: AUTHZ_FILE
+          value: /authz/authz.txt
