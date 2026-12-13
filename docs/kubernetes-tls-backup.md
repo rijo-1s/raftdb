@@ -2,61 +2,73 @@
 
 ## Mutual TLS
 
-- `deploy/components/tls` mounts the Secret `raftdb-tls` at `/tls` and sets `TLS_DIR`. The entrypoint then starts
-  every node with `--tls-cert/--tls-key/--tls-ca --tls-require-client-cert`.
-- If `TLS_DIR` is set and a file is missing, the pod **refuses to start**. It never falls back to plaintext.
-- `scripts/k8s_tls_certs.sh` follows the openssl recipe in `docs/tls.md`: a private CA, one node certificate valid for the
-  pod DNS names (`*.raftdb.raftdb.svc.cluster.local`, plus `localhost`), and one client certificate. `ca.key` stays on
-  your machine and is never uploaded. Never commit the generated files.
-- All three nodes share one certificate. That is simple and fine for this design; per-pod certificates (for example with
-  cert-manager) would limit the damage of one leaked key and are a reasonable later step.
-- The health and metrics port stays plain HTTP so kubelet probes work. Keep it inside the cluster with the
-  `networkpolicy` component.
+`deploy/components/tls` mounts the Secret `raftdb-tls` at `/tls` and sets `TLS_DIR`. The entrypoint then starts each node with
+`--tls-cert`, `--tls-key`, `--tls-ca` and `--tls-require-client-cert`. If `TLS_DIR` is set and any file is missing, the pod
+exits; it never falls back to plaintext. Switching a running plaintext cluster to TLS needs a full restart (`docs/tls.md`),
+so enable TLS when the cluster is created.
 
-### Running client commands against a TLS cluster
+`scripts/k8s_tls_certs.sh` follows the openssl recipe in `docs/tls.md`:
 
-Pods carry the node certificate, which is also valid as a client certificate:
+- a private CA (`ca.pem`, `ca.key`, valid 10 years)
+- one node certificate, valid 825 days, shared by all pods. Its names are `*.raftdb.raftdb.svc.cluster.local`, the three
+  pod names, and `localhost`; it allows server and client use.
+- one client certificate (`client.pem`, `client.key`), valid 825 days, client use only
+
+Options: `TLS_OUT` (output directory, default `/tmp/raftdb-tls`), `FORCE=1` (regenerate everything including the CA),
+`SKIP_K8S=1` (write files only). Existing files are reused, so a second run only uploads the Secrets. Do not commit the
+generated files.
+
+All three pods share one node certificate. This keeps the setup simple, but a leaked key affects every node. Per-pod
+certificates would limit that and would allow node identity binding (`docs/kubernetes-authz.md`).
+
+The health and metrics port stays plain HTTP so the kubelet probes work. Keep it inside the cluster with the network policy
+component. The certificate expiry metrics `tls_cert_not_after_seconds` and `tls_cert_expires_in_seconds` are described in
+`docs/tls.md`.
+
+### Client commands against a TLS cluster
+
+Run them from a pod that is allowed to reach port 6001 and carries a client certificate:
 
 ```
-kubectl -n raftdb exec raftdb-0 -- raftdb get --cluster "<cluster list>" \
-  --tls-ca /tls/ca.pem --tls-cert /tls/node.pem --tls-key /tls/node.key mykey
+raftdb get --cluster <cluster list> --tls-ca ca.pem --tls-cert client.pem --tls-key client.key mykey
 ```
 
-Application clients should use `raftdb-client-tls` (`ca.pem`, `client.pem`, `client.key`) and carry the label
-`raftdb.io/client: "true"` so the NetworkPolicy lets them in.
-
-### Rotating certificates
-
-Certificates are read once at startup (`docs/tls.md`). To rotate with the same CA:
-
-1. `FORCE=1 ./scripts/k8s_tls_certs.sh` (this makes a **new CA**; to keep the CA, delete only `node.*` and `client.*`
-   in the output directory before running it).
-2. Restart the pods one at a time, waiting for Ready in between (`kubectl -n raftdb delete pod raftdb-N`).
-
-Alert on `tls_cert_expires_in_seconds` below 14 days. Node certificates are valid for 825 days.
-
-Changing the CA itself takes two rounds with both CAs in `ca.pem` (see `docs/tls.md`).
+Pods labelled `raftdb.io/client: "true"` are admitted by the network policy. If authorization is enabled, the certificate
+must be listed in the authorization file (`docs/kubernetes-authz.md`). Node certificates cannot use the client API.
 
 ## Backups
 
-- `deploy/components/backup` runs a CronJob every 6 hours. It calls `raftdb backup` against each node in turn until one
-  succeeds, then **runs `raftdb restore` into an empty scratch directory** as a drill. If the backup cannot be restored,
-  the job fails and shows up as a failed Job. Old backups are deleted after 7 days.
-- A backup pauses the node it is taken from for about 13 ms per MB of state (`docs/backup-restore.md`), the same cost as a
-  compaction. State over 512 MiB cannot be backed up (single gRPC message).
-- Backups are stored on the PVC `raftdb-backups`. **That volume is in the same cluster.** For disaster recovery copy the
-  files to storage outside the cluster, and encrypt that storage (backup files are not encrypted).
-- Run one by hand: `kubectl -n raftdb create job manual-backup --from=cronjob/raftdb-backup`.
+`deploy/components/backup` creates the PersistentVolumeClaim `raftdb-backups` (10 Gi) and the CronJob `raftdb-backup`.
 
-### What is and is not automated
+Each run:
 
-Automated and tested in CI: taking a backup over mutual TLS, and verifying it can be restored.
+1. Calls `raftdb backup` against `raftdb-0`, then `raftdb-1`, then `raftdb-2`, until one succeeds.
+2. Restores the new file into an empty scratch directory with `raftdb restore`. This reopens the data with the real log code,
+   so a backup that cannot be restored fails the job.
+3. Deletes backup files older than 7 days (`RETENTION_DAYS`).
 
-**Not automated and not tested here: the full disaster-recovery rebuild.** `raftdb restore` always creates a *single-node*
-cluster, so recovery means restoring one node and then growing the cluster again with `add-node`. Rehearse that in a
-scratch namespace and write down the exact steps before you rely on it.
+Settings: schedule `17 */6 * * *`, `concurrencyPolicy: Forbid`, at most 900 seconds per run, two retries. The job uses the
+`admin` certificate because `Backup` requires that role.
 
-## Authorization
+Run one by hand:
 
-mTLS decides who can connect; it does not limit what they can do. Every holder of a certificate signed by your CA has
-full access until `--authz-file` roles are configured (`docs/authorization.md`). That layer is not part of these manifests yet.
+```
+kubectl -n raftdb create job manual-backup --from=cronjob/raftdb-backup
+kubectl -n raftdb logs -f job/manual-backup
+```
+
+Limits (`docs/backup-restore.md`):
+
+- A backup pauses the node it is taken from for about 13 ms per MB of state, the same cost as a compaction.
+- State over 512 MiB cannot be backed up, because a backup is a single gRPC message.
+- Backup files are not encrypted.
+- `raftdb restore` always creates a single-node cluster.
+
+The backup volume is in the same cluster as the data. Copy the files to storage outside the cluster, in another zone or
+account, and encrypt that storage. Alerts `RaftdbBackupFailed` and `RaftdbBackupStale` watch the job
+(`docs/kubernetes-monitoring.md`).
+
+## What is tested
+
+CI takes a backup over mutual TLS and verifies that it restores (`k8s-smoke / tls-and-backup` and `k8s-authz`). The full
+rebuild of a cluster from a backup is not tested (`docs/kubernetes-operations.md`).
