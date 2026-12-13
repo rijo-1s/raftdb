@@ -4,7 +4,7 @@ A distributed key-value store built on Raft, written in Rust.
 
 I wrote the Raft implementation, the write-ahead log, the LSM storage engine, the exactly-once client sessions and the tooling around them in this repository. gRPC (tonic), TLS (rustls) and the async runtime (tokio) are libraries.
 
-It has not been run under long soak tests or on real power-loss hardware. Read [Known limitations](#known-limitations) before putting data in it that you cannot lose.
+Chaos soak runs of up to 150 minutes have been run on Kubernetes (kind) in CI, but it has not been run on real power-loss hardware. Read [Known limitations](#known-limitations) before putting data in it that you cannot lose.
 
 ## Layout
 
@@ -19,9 +19,11 @@ crates/
 bench/           benchmark harness (bench/run_all.sh, see bench/README.md)
 fuzz/            property tests and random-byte loops for every decoder
 scripts/         checks against real processes (see Testing)
-docs/            runbook, TLS, authorization, observability, backup, checklists
+docs/            runbook, TLS, authorization, observability, backup, Kubernetes, releases, checklists
 dashboards/      Grafana dashboard for the metrics endpoint
-.github/         CI: format, clippy, test and release build on pushes and PRs to main
+deploy/          Kubernetes manifests (kustomize): base, components, overlays
+Dockerfile       container image build
+.github/         CI: format, clippy, test and release build on pushes and PRs to main; Kubernetes and robustness workflows; image release on version tags
 ```
 
 `raft-core` is a state machine driven by two calls: `tick()` for time passing and `step(from, message)` for an incoming message. Both return the messages to send. Nothing in it touches a socket or a disk, so `tests/cluster_sim.rs` can run a whole cluster inside one test function with in-memory message delivery. This is the same split etcd's `raft` and TiKV's `raft-rs` use.
@@ -268,6 +270,24 @@ Scripts that run real processes (Linux, `cargo build --release` first):
 
 `docs/pre-release-checklist.md` lists what still has to be run on real hardware.
 
+## Kubernetes
+
+The repository includes a Kubernetes deployment of a three-node cluster: a StatefulSet with mutual TLS, role-based
+authorization, scheduled backups that are restored as a check, network policy and optional Prometheus alerts. It is built with
+kustomize from `deploy/` and tested on kind in CI, including chaos runs that delete, kill and freeze pods while a writer checks
+that no acknowledged write is lost.
+
+```
+./scripts/k8s_smoke.sh      # build the image, deploy to a local kind cluster, write, kill a pod, read back
+```
+
+Images are published to `ghcr.io/rijo-1s/raftdb:<tag>` when a version tag is pushed. Release notes are in `CHANGELOG.md` and
+`docs/releases/`; the version policy and release procedure are in `docs/versioning.md`. Start with `docs/kubernetes.md`;
+installation and upgrades are in `docs/kubernetes-operations.md`.
+
+The deployment has not been run on a real cloud cluster. The disaster-recovery rebuild, membership changes and certificate
+rotation on Kubernetes are documented but not tested (`docs/kubernetes-testing.md`).
+
 ## Known limitations
 
 - Node addresses are fixed at startup through `--peers` and `--known-peers`. A node restarted without a snapshot starts from its `--peers` list and re-derives later membership changes by replaying the log. Once a snapshot exists it is authoritative.
@@ -282,7 +302,7 @@ Scripts that run real processes (Linux, `cargo build --release` first):
 - Storage errors panic the node, because `LogStore` has no error channel. It restarts into recovery instead of degrading.
 - `InstallSnapshotReply` carries only the term. A delayed reply after the leader has compacted again can make the leader briefly think a follower is further along than it is. It corrects itself on the next rejected `AppendEntries`.
 - A follower whose own disk fills before the leader's can still stop with an out-of-space error. Alert on free space for every node.
-- Not done: soak testing, real power-loss testing, and multi-machine and network-partition benchmarks. The Windows persistence paths (`MOVEFILE_WRITE_THROUGH`) are compiled but never run.
+- Not done: real power-loss testing, and multi-machine and network-partition benchmarks. Soak testing is limited to chaos runs on Kubernetes (kind) in CI, up to 150 minutes (`docs/kubernetes-testing.md`). The Windows persistence paths (`MOVEFILE_WRITE_THROUGH`) are compiled but never run.
 - Old-format `.hardstate` (16 bytes) and `.snapshot` files are rejected at startup, not migrated. There is no on-disk or wire compatibility guarantee between versions.
 
 ## Documentation
@@ -296,4 +316,13 @@ Scripts that run real processes (Linux, `cargo build --release` first):
 | `docs/backup-restore.md` | Backup contents, consistency, restore |
 | `docs/security-review-brief.md` | What the TLS and authorization review covered |
 | `docs/pre-release-checklist.md` | Checks to run on real hardware before relying on a build |
+| `docs/kubernetes.md` | Kubernetes deployment: layout, design decisions, images, local quick start |
+| `docs/kubernetes-operations.md` | Installing, upgrading, rotating certificates, troubleshooting on Kubernetes |
+| `docs/kubernetes-tls-backup.md` | Mutual TLS and scheduled backups on Kubernetes |
+| `docs/kubernetes-authz.md` | Role-based authorization on Kubernetes |
+| `docs/kubernetes-monitoring.md` | Prometheus scraping and alert rules |
+| `docs/kubernetes-testing.md` | CI workflows, chaos soak, results and gaps |
+| `docs/versioning.md` | Version numbers, compatibility, release procedure |
+| `docs/releases/` | Release notes, one file per version |
+| `CHANGELOG.md` | Changes per version |
 | `docs/dev-notes/` | Design notes: sessions, batching, the linearizability checker, backup and restore, large snapshots |

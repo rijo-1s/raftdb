@@ -22,6 +22,7 @@ mod tls;
 #[derive(Parser)]
 #[command(
     name = "raftdb",
+    version,
     about = "A small Raft-backed distributed key-value store"
 )]
 struct Cli {

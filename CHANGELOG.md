@@ -1,0 +1,70 @@
+# Changelog
+
+All notable changes to raftdb are listed here, newest first. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follow [semantic versioning](https://semver.org) as
+described in `docs/versioning.md`; below 1.0.0 a minor release may change behavior and file formats. Full notes for each
+version are in `docs/releases/`.
+
+## [Unreleased]
+
+### Added
+
+- `raftdb --version`.
+- Release process: `docs/versioning.md`, `docs/releases/`, and `scripts/release_version.py`, which keeps the crate versions in
+  step with the tag. The release workflow now checks the tag against the crate versions, requires the release notes, and
+  creates the GitHub Release from them.
+- Guides for operating and testing the Kubernetes deployment.
+
+### Changed
+
+- All workspace crates are versioned 0.3.0. They were 0.1.0 in every release so far.
+- The Kubernetes documentation was rewritten.
+- README: soak testing status, a Kubernetes section and the documentation index.
+
+## [0.3.0] - 2026-12-12
+
+### Added
+
+- Role-based authorization in the Kubernetes deployment, with a CI test. The production overlay now requires the ConfigMap
+  `raftdb-authz`.
+- Prometheus monitoring: a ServiceMonitor and 23 alert rules, with a CI check.
+- The chaos soak saves pod state when a recovery takes longer than 45 seconds.
+
+### Changed
+
+- The `kind` overlays require one raftdb pod per node.
+
+### Fixed
+
+- Peer connections use a 3 second connect timeout. A node restarted by a graceful pod delete could previously stay
+  unreachable for about two minutes.
+
+## [0.2.0] - 2026-12-09
+
+### Added
+
+- Container image and Kubernetes deployment: StatefulSet, local `kind` overlay and smoke test, production overlay, network
+  policy.
+- Mutual TLS and scheduled backups with a restore check.
+- Workflows for Kubernetes tests, nightly robustness runs with a chaos soak, and image releases.
+
+### Changed
+
+- The production overlay sets the free-space floor to 1 GiB.
+
+### Fixed
+
+- The disk guard reads free space again after a burst of accepted writes. A fast writer could previously fill a small volume
+  between two checks.
+
+## [0.1.0] - 2026-11-08
+
+### Added
+
+- Initial release: Raft, write-ahead log and LSM storage, exactly-once sessions, backup and restore, TLS and authorization,
+  metrics and operational tooling.
+
+[Unreleased]: https://github.com/rijo-1s/raftdb/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/rijo-1s/raftdb/compare/v0.2.0...v0.3.0
+[0.2.0]: https://github.com/rijo-1s/raftdb/compare/v0.1.0...v0.2.0
+[0.1.0]: https://github.com/rijo-1s/raftdb/releases/tag/v0.1.0
