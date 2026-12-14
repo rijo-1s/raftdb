@@ -56,15 +56,24 @@ membership() { # add-node|remove-node cluster-list node-id
   # shellcheck disable=SC2086
   cexec timeout 60 raftdb "$1" --cluster "$2" $ADM "$3"
 }
-snapshots_taken() { # pod: value of raft_snapshots_taken_total, read through the API server proxy
-  kubectl get --raw "/api/v1/namespaces/$NS/pods/$1:9100/proxy/metrics" 2>/dev/null \
-    | awk '/^raft_snapshots_taken_total/ {print int($2); exit}'
+metrics_of() { # pod: its /metrics text, read from inside the cluster (the image has no curl)
+  cexec bash -c "exec 3<>/dev/tcp/$1.$SVC/9100 && printf 'GET /metrics HTTP/1.0\r\n\r\n' >&3 && cat <&3" 2>/dev/null
 }
-has_snapshot() { local v; v=$(snapshots_taken "$1"); [ "${v:-0}" -ge 1 ]; }
+snapshots_taken() { metrics_of "$1" | awk '/^raft_snapshots_taken_total/ {print int($2); exit}'; }
+has_snapshot() {
+  local v
+  v=$(snapshots_taken "$1")
+  echo "  $1: raft_snapshots_taken_total=${v:-unreadable}" >&2
+  [ "${v:-0}" -ge 1 ]
+}
 wait_compacted() { # pods that must have taken a snapshot of their own
   local p
   for p in "$@"; do
-    retry 40 3 has_snapshot "$p" || { echo "FAIL: $p has not taken a snapshot"; return 1; }
+    retry 30 3 has_snapshot "$p" || {
+      echo "FAIL: $p has not taken a snapshot; its metrics:"
+      metrics_of "$p" | grep -E '^(raft_snapshots_taken|raft_log_last_index|raft_commit_index|raft_applied_index|raft_is_leader|node_disk_free_bytes|node_writes_protected)' || echo "  (no metrics could be read)"
+      return 1
+    }
   done
 }
 roll() { # restart the named pods one at a time
