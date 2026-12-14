@@ -59,19 +59,29 @@ membership() { # add-node|remove-node cluster-list node-id
 metrics_of() { # pod: its /metrics text, read from inside the cluster (the image has no curl)
   cexec bash -c "exec 3<>/dev/tcp/$1.$SVC/9100 && printf 'GET /metrics HTTP/1.0\r\n\r\n' >&3 && cat <&3" 2>/dev/null
 }
-snapshots_taken() { metrics_of "$1" | awk '/^raft_snapshots_taken_total/ {print int($2); exit}'; }
-has_snapshot() {
-  local v
-  v=$(snapshots_taken "$1")
-  echo "  $1: raft_snapshots_taken_total=${v:-unreadable}" >&2
-  [ "${v:-0}" -ge 1 ]
+# raft_snapshots_taken_total is declared but never incremented (metrics.rs marks
+# it "reserved"), so a compaction is detected by the snapshot file changing.
+snapshot_stamp() { # pod: modification time and size of its snapshot file, or "none"
+  kubectl -n "$NS" exec "$1" -- sh -c 'stat -c "%Y-%s" /data/node.wal.snapshot 2>/dev/null || echo none' 2>/dev/null
 }
-wait_compacted() { # pods that must have taken a snapshot of their own
+declare -A SNAP_BEFORE
+note_snapshots() { # pods: remember their current snapshot file
+  local p
+  for p in "$@"; do SNAP_BEFORE[$p]=$(snapshot_stamp "$p"); done
+}
+snapshot_changed() {
+  local now
+  now=$(snapshot_stamp "$1")
+  echo "  $1: snapshot file ${now:-unreadable} (before: ${SNAP_BEFORE[$1]:-unknown})" >&2
+  [ -n "$now" ] && [ "$now" != none ] && [ "$now" != "${SNAP_BEFORE[$1]:-unknown}" ]
+}
+wait_compacted() { # pods that must have written a new snapshot file
   local p
   for p in "$@"; do
-    retry 30 3 has_snapshot "$p" || {
-      echo "FAIL: $p has not taken a snapshot; its metrics:"
-      metrics_of "$p" | grep -E '^(raft_snapshots_taken|raft_log_last_index|raft_commit_index|raft_applied_index|raft_is_leader|node_disk_free_bytes|node_writes_protected)' || echo "  (no metrics could be read)"
+    retry 30 3 snapshot_changed "$p" || {
+      echo "FAIL: $p has not written a new snapshot; its data directory and metrics:"
+      kubectl -n "$NS" exec "$p" -- ls -l /data 2>&1 | head -12 || true
+      metrics_of "$p" | grep -E '^(raft_log_last_index|raft_commit_index|raft_applied_index|raft_is_leader|node_writes_protected)' || true
       return 1
     }
   done
@@ -183,9 +193,10 @@ step "make every node take a snapshot that lists the new membership"
 # judged "removed" if it restarts without --join before it has taken a snapshot
 # of its own, and it then refuses to start (node.removed). Writing past the
 # compaction threshold makes each node take one (docs/kubernetes-operations.md).
+note_snapshots raftdb-0 raftdb-1 raftdb-2
 put_keys "$CL3" 120 fill
 wait_compacted raftdb-0 raftdb-1 raftdb-2
-echo "every node has taken its own snapshot"
+echo "every node has written a new snapshot"
 
 step "return to the normal configuration with a rolling restart"
 kubectl -n "$NS" set env statefulset/raftdb RAFTDB_MEMBERS- RAFTDB_KNOWN- RAFTDB_JOIN-
@@ -210,6 +221,7 @@ kubectl -n "$NS" scale statefulset/raftdb --replicas=3
 wait_running raftdb-2
 retry 20 3 membership add-node "$(cl 0 1)" 3
 wait_all_ready
+note_snapshots raftdb-2
 put_keys "$CL3" 120 fill2
 wait_compacted raftdb-2
 kubectl -n "$NS" set env statefulset/raftdb RAFTDB_MEMBERS- RAFTDB_JOIN-
