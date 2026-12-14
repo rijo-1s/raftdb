@@ -36,9 +36,9 @@ wait_running() { kubectl -n "$NS" wait --for=jsonpath='{.status.phase}'=Running 
 wait_ready() { kubectl -n "$NS" wait --for=condition=Ready "pod/$1" --timeout=300s; }
 wait_all_ready() { kubectl -n "$NS" wait --for=condition=Ready pod -l app.kubernetes.io/name=raftdb --timeout=300s; }
 
-put_keys() { # cluster-list count
+put_keys() { # cluster-list count [prefix]
   # shellcheck disable=SC2086
-  cexec sh -c "for i in \$(seq 1 $2); do timeout 30 raftdb put --cluster '$1' $ADM \"k-\$i\" \"v-\$i-end\" >/dev/null || exit 1; done"
+  cexec sh -c "for i in \$(seq 1 $2); do timeout 30 raftdb put --cluster '$1' $ADM \"${3:-k}-\$i\" \"v-\$i-end\" >/dev/null || exit 1; done"
 }
 check_keys() { # cluster-list count
   # shellcheck disable=SC2086
@@ -55,6 +55,17 @@ put_value() { # cluster-list key value
 membership() { # add-node|remove-node cluster-list node-id
   # shellcheck disable=SC2086
   cexec timeout 60 raftdb "$1" --cluster "$2" $ADM "$3"
+}
+snapshots_taken() { # pod: value of raft_snapshots_taken_total, read through the API server proxy
+  kubectl get --raw "/api/v1/namespaces/$NS/pods/$1:9100/proxy/metrics" 2>/dev/null \
+    | awk '/^raft_snapshots_taken_total/ {print int($2); exit}'
+}
+has_snapshot() { local v; v=$(snapshots_taken "$1"); [ "${v:-0}" -ge 1 ]; }
+wait_compacted() { # pods that must have taken a snapshot of their own
+  local p
+  for p in "$@"; do
+    retry 40 3 has_snapshot "$p" || { echo "FAIL: $p has not taken a snapshot"; return 1; }
+  done
 }
 roll() { # restart the named pods one at a time
   local p
@@ -158,6 +169,15 @@ check_keys "$CL3" "$KEYS"
 put_value "$CL3" after-rebuild "written-after-the-rebuild"
 echo "three nodes again, data intact, writes accepted"
 
+step "make every node take a snapshot that lists the new membership"
+# A node that joined by receiving a snapshot older than its own addition is
+# judged "removed" if it restarts without --join before it has taken a snapshot
+# of its own, and it then refuses to start (node.removed). Writing past the
+# compaction threshold makes each node take one (docs/kubernetes-operations.md).
+put_keys "$CL3" 120 fill
+wait_compacted raftdb-0 raftdb-1 raftdb-2
+echo "every node has taken its own snapshot"
+
 step "return to the normal configuration with a rolling restart"
 kubectl -n "$NS" set env statefulset/raftdb RAFTDB_MEMBERS- RAFTDB_KNOWN- RAFTDB_JOIN-
 roll raftdb-2 raftdb-1 raftdb-0
@@ -181,6 +201,8 @@ kubectl -n "$NS" scale statefulset/raftdb --replicas=3
 wait_running raftdb-2
 retry 20 3 membership add-node "$(cl 0 1)" 3
 wait_all_ready
+put_keys "$CL3" 120 fill2
+wait_compacted raftdb-2
 kubectl -n "$NS" set env statefulset/raftdb RAFTDB_MEMBERS- RAFTDB_JOIN-
 roll raftdb-2
 check_keys "$CL3" "$KEYS"
