@@ -86,6 +86,25 @@ wait_compacted() { # pods that must have written a new snapshot file
     }
   done
 }
+leader_pod() { # the pod whose node reports raft_is_leader 1, if any
+  local p
+  for p in raftdb-0 raftdb-1 raftdb-2; do
+    if metrics_of "$p" | awk '/^raft_is_leader/ { if (int($2) == 1) found = 1 } END { exit !found }'; then
+      echo "$p"
+      return 0
+    fi
+  done
+  return 1
+}
+find_leader() { # waits up to 30 seconds for an election to finish
+  local n=0 l
+  until l=$(leader_pod); do
+    n=$((n + 1))
+    if [ "$n" -ge 15 ]; then return 1; fi
+    sleep 2
+  done
+  echo "$l"
+}
 roll() { # restart the named pods one at a time
   local p
   for p in "$@"; do
@@ -207,6 +226,20 @@ get_value "$CL3" after-rebuild | grep -q "written-after-the-rebuild"
 echo "restarted with the normal flags, data intact"
 
 step "remove node 3 from the cluster"
+# A leader cannot remove itself: propose_remove_node only accepts ids in the
+# leader's peer list, which excludes the leader. So node 3 must not be leading.
+# Restarting a leader makes another node win the election.
+for attempt in 1 2 3 4 5; do
+  LEADER=$(find_leader || true)
+  echo "  leader: ${LEADER:-none yet} (attempt $attempt)"
+  if [ -n "$LEADER" ] && [ "$LEADER" != raftdb-2 ]; then break; fi
+  if [ "$LEADER" = raftdb-2 ]; then
+    kubectl -n "$NS" delete pod raftdb-2 --wait=true
+    wait_ready raftdb-2
+    sleep 5
+  fi
+done
+[ -n "${LEADER:-}" ] && [ "$LEADER" != raftdb-2 ] || { echo "FAIL: node 3 keeps winning the election"; exit 1; }
 retry 20 3 membership remove-node "$CL3" 3
 put_value "$(cl 0 1)" after-remove "written-with-two-nodes"
 check_keys "$(cl 0 1)" "$KEYS"
