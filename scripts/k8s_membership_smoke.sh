@@ -34,7 +34,15 @@ retry() {
 }
 wait_running() { kubectl -n "$NS" wait --for=jsonpath='{.status.phase}'=Running "pod/$1" --timeout=180s; }
 wait_ready() { kubectl -n "$NS" wait --for=condition=Ready "pod/$1" --timeout=300s; }
-wait_all_ready() { kubectl -n "$NS" wait --for=condition=Ready pod -l app.kubernetes.io/name=raftdb --timeout=300s; }
+wait_all_ready() {
+  local n=0
+  until [ "$(kubectl -n "$NS" get pods -l app.kubernetes.io/name=raftdb --no-headers 2>/dev/null | wc -l)" -ge 3 ]; do
+    n=$((n + 1))
+    if [ "$n" -ge 60 ]; then echo "FAIL: the pods were not created"; return 1; fi
+    sleep 2
+  done
+  kubectl -n "$NS" wait --for=condition=Ready pod -l app.kubernetes.io/name=raftdb --timeout=300s
+}
 
 put_keys() { # cluster-list count [prefix]
   # shellcheck disable=SC2086
@@ -74,6 +82,12 @@ snapshot_changed() {
   now=$(snapshot_stamp "$1")
   echo "  $1: snapshot file ${now:-unreadable} (before: ${SNAP_BEFORE[$1]:-unknown})" >&2
   [ -n "$now" ] && [ "$now" != none ] && [ "$now" != "${SNAP_BEFORE[$1]:-unknown}" ]
+}
+snapshot_present() {
+  local now
+  now=$(snapshot_stamp "$1")
+  echo "  $1: snapshot file ${now:-unreadable}" >&2
+  [ -n "$now" ] && [ "$now" != none ]
 }
 wait_compacted() { # pods that must have written a new snapshot file
   local p
@@ -245,6 +259,16 @@ put_value "$(cl 0 1)" after-remove "written-with-two-nodes"
 check_keys "$(cl 0 1)" "$KEYS"
 echo "two nodes keep serving"
 
+step "let both remaining nodes compact past the removal"
+# A fresh node 3 that replays its own earlier removal applies RemoveNode(3), stays
+# removed for good and writes node.removed. Once the leader has compacted past the
+# removal, a joiner receives a snapshot that already contains it and never replays
+# it (docs/kubernetes-operations.md).
+note_snapshots raftdb-0 raftdb-1
+put_keys "$(cl 0 1)" 120 gone
+wait_compacted raftdb-0 raftdb-1
+echo "both nodes wrote a new snapshot after the removal"
+
 step "wipe node 3's volume and add it back"
 kubectl -n "$NS" scale statefulset/raftdb --replicas=2
 kubectl -n "$NS" wait --for=delete pod/raftdb-2 --timeout=180s
@@ -254,9 +278,13 @@ kubectl -n "$NS" scale statefulset/raftdb --replicas=3
 wait_running raftdb-2
 retry 20 3 membership add-node "$(cl 0 1)" 3
 wait_all_ready
+retry 30 3 snapshot_present raftdb-2
 note_snapshots raftdb-2
 put_keys "$CL3" 120 fill2
 wait_compacted raftdb-2
+echo "node 3 before the restart:"
+kubectl -n "$NS" exec raftdb-2 -- ls -l /data
+kubectl -n "$NS" logs raftdb-2 --tail=8
 kubectl -n "$NS" set env statefulset/raftdb RAFTDB_MEMBERS- RAFTDB_JOIN-
 roll raftdb-2
 check_keys "$CL3" "$KEYS"

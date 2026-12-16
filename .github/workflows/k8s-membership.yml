@@ -68,5 +68,7 @@ jobs:
             echo "--- $p metrics"
             kubectl -n raftdb exec raftdb-test-client -- bash -c "exec 3<>/dev/tcp/$p.raftdb.raftdb.svc.cluster.local/9100 && printf 'GET /metrics HTTP/1.0\r\n\r\n' >&3 && cat <&3" 2>/dev/null | grep -E '^(raft_snapshots_taken|raft_install_snapshots|raft_log_last_index|raft_commit_index|raft_applied_index|raft_is_leader|node_ready|node_disk_free_bytes|node_writes_protected)' || true
           done
+          echo "--- raftdb-2 previous container"
+          kubectl -n raftdb logs raftdb-2 --previous --tail=10 || true
           echo "--- restore job"
           kubectl -n raftdb logs job/raftdb-restore --tail=12 || true
