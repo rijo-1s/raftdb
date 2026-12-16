@@ -61,6 +61,8 @@ kubectl -n "$NS" delete pvc --all --ignore-not-found --wait=true >/dev/null
 step "deploy with mutual TLS and authorization"
 kubectl apply -k deploy/overlays/kind-authz
 kubectl apply -f deploy/test/client.yaml
+# the pods may not exist yet; kubectl wait fails on an empty selection
+for _ in $(seq 1 60); do [ "$(kubectl -n "$NS" get pods -l app.kubernetes.io/name=raftdb --no-headers 2>/dev/null | wc -l)" -ge 3 ] && break; sleep 2; done
 kubectl -n "$NS" wait --for=condition=Ready pod -l app.kubernetes.io/name=raftdb --timeout=300s
 kubectl -n "$NS" wait --for=condition=Ready pod/raftdb-test-client --timeout=120s
 kubectl -n "$NS" logs raftdb-0 | grep -m1 'authz=on'

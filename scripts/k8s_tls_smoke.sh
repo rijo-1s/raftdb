@@ -34,6 +34,8 @@ kubectl -n "$NS" delete pvc --all --ignore-not-found --wait=true >/dev/null
 
 step "deploy with mutual TLS"
 kubectl apply -k deploy/overlays/kind-tls
+# the pods may not exist yet; kubectl wait fails on an empty selection
+for _ in $(seq 1 60); do [ "$(kubectl -n "$NS" get pods -l app.kubernetes.io/name=raftdb --no-headers 2>/dev/null | wc -l)" -ge 3 ] && break; sleep 2; done
 kubectl -n "$NS" wait --for=condition=Ready pod -l app.kubernetes.io/name=raftdb --timeout=300s
 
 step "node logs say TLS is on"

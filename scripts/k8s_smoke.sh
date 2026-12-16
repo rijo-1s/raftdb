@@ -22,6 +22,8 @@ kind get clusters | grep -qx "$CLUSTER" || \
 step "load image + deploy"
 kind load docker-image raftdb:dev --name "$CLUSTER"
 kubectl apply -k deploy/overlays/kind
+# the pods may not exist yet; kubectl wait fails on an empty selection
+for _ in $(seq 1 60); do [ "$(kubectl -n "$NS" get pods -l app.kubernetes.io/name=raftdb --no-headers 2>/dev/null | wc -l)" -ge 3 ] && break; sleep 2; done
 kubectl -n "$NS" wait --for=condition=Ready pod -l app.kubernetes.io/name=raftdb --timeout=240s
 
 step "write a key"

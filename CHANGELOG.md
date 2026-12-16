@@ -14,6 +14,10 @@ version are in `docs/releases/`.
   step with the tag. The release workflow now checks the tag against the crate versions, requires the release notes, and
   creates the GitHub Release from them.
 - Guides for operating and testing the Kubernetes deployment.
+- Staged membership in the container entrypoint (`RAFTDB_MEMBERS`, `RAFTDB_KNOWN`, `RAFTDB_JOIN`), used to rebuild a cluster
+  from a backup and to add or replace a node.
+- `k8s-membership` test: back up, destroy the cluster, rebuild it from the backup, grow it with `add-node`, then remove and
+  replace a node.
 
 ### Changed
 
