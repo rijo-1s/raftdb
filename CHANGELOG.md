@@ -16,6 +16,8 @@ version are in `docs/releases/`.
 - Guides for operating and testing the Kubernetes deployment.
 - Staged membership in the container entrypoint (`RAFTDB_MEMBERS`, `RAFTDB_KNOWN`, `RAFTDB_JOIN`), used to rebuild a cluster
   from a backup and to add or replace a node.
+- Operations guide sections for rebuilding a cluster from a backup and for removing and replacing a node, with the limits found
+  while testing them.
 - `k8s-membership` test: back up, destroy the cluster, rebuild it from the backup, grow it with `add-node`, then remove and
   replace a node.
 

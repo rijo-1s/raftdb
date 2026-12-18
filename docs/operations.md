@@ -82,6 +82,16 @@ WantedBy=multi-user.target
   start a fresh process with an empty data directory.
 - Replace a dead node: remove it, then add the replacement as a new node with an empty data directory.
   Do not shrink below a working quorum while doing so.
+- Limits found while testing on Kubernetes (`docs/kubernetes-testing.md`):
+  - A leader cannot remove itself. `remove-node` for the leader's own id is refused; restart the leader first so that another
+    node wins the election.
+  - A node that joined by receiving a snapshot older than its own addition is treated as removed if it restarts without
+    `--join` before it has written a snapshot of its own. It writes `node.removed` and refuses to start. After `add-node`,
+    write more than `--compaction-threshold` entries and check that the node's `node.wal.snapshot` file changed before any
+    restart.
+  - A removed id can be added again only after the leader has compacted past the removal. Otherwise the fresh node replays
+    its own removal and stays removed.
+  - `raft_snapshots_taken_total` and `raft_install_snapshots_received_total` are never incremented and always read 0.
 - With TLS, every node and client uses the same flags. A plaintext node cannot join a TLS cluster.
 
 ## 5. Backups

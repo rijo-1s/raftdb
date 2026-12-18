@@ -302,6 +302,10 @@ rotation on Kubernetes are documented but not tested (`docs/kubernetes-testing.m
 - Storage errors panic the node, because `LogStore` has no error channel. It restarts into recovery instead of degrading.
 - `InstallSnapshotReply` carries only the term. A delayed reply after the leader has compacted again can make the leader briefly think a follower is further along than it is. It corrects itself on the next rejected `AppendEntries`.
 - A follower whose own disk fills before the leader's can still stop with an out-of-space error. Alert on free space for every node.
+- Membership: a node added to a cluster must write a snapshot of its own before it is restarted without `--join`, or it is
+  judged removed and refuses to start; a leader cannot remove itself; a removed id can be added again only after the leader has
+  compacted past the removal; and the metrics `raft_snapshots_taken_total` and `raft_install_snapshots_received_total` always
+  read 0 (`docs/operations.md`, section 4).
 - Not done: real power-loss testing, and multi-machine and network-partition benchmarks. Soak testing is limited to chaos runs on Kubernetes (kind) in CI, up to 150 minutes (`docs/kubernetes-testing.md`). The Windows persistence paths (`MOVEFILE_WRITE_THROUGH`) are compiled but never run.
 - Old-format `.hardstate` (16 bytes) and `.snapshot` files are rejected at startup, not migrated. There is no on-disk or wire compatibility guarantee between versions.
 
