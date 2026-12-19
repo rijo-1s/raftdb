@@ -133,10 +133,124 @@ The backup CronJob runs every six hours and checks each backup by restoring it i
 
 Backups are stored on a volume in the same cluster. Copy them to storage outside the cluster and encrypt that storage.
 
-Restoring is not tested. `raftdb restore` creates a single-node cluster, so a full rebuild means restoring one node and
-growing the cluster back with `add-node` (`docs/backup-restore.md`). The entrypoint always starts a node with all of its
-peers (the `REPLICAS` environment variable, default 3), so the first start of a restored node needs `REPLICAS=1`. Write down
-and rehearse the exact steps in a scratch namespace before you need them.
+## Rebuilding a cluster from a backup
+
+Tested by the `k8s-membership` workflow (`scripts/k8s_membership_smoke.sh`). `raftdb restore` creates a single-node cluster
+(`docs/backup-restore.md`), so the rebuild restores node 1 alone and grows the cluster back with `add-node`. Writes made after
+the backup are lost.
+
+Before you start, every pod and every node volume of the old cluster must be gone. Never restore under an id that a running
+node of the old cluster can still reach (`docs/backup-restore.md`).
+
+1. Delete the StatefulSet and the node volumes. Keep the `raftdb-backups` volume.
+   ```
+   kubectl -n raftdb delete statefulset raftdb
+   kubectl -n raftdb delete pvc data-raftdb-0 data-raftdb-1 data-raftdb-2
+   ```
+2. Create an empty volume for node 1. Use the same size and storage class as the StatefulSet (20Gi in the production overlay):
+   ```
+   kubectl apply -f - <<'EOF'
+   apiVersion: v1
+   kind: PersistentVolumeClaim
+   metadata:
+     name: data-raftdb-0
+     namespace: raftdb
+   spec:
+     accessModes: ["ReadWriteOnce"]
+     resources:
+       requests:
+         storage: 20Gi
+   EOF
+   ```
+3. Restore the newest backup into it. The job restores into a subdirectory and moves the files to the volume root, because
+   `raftdb restore` cannot target a mount point. Replace the image tag with the release you run:
+   ```
+   sed 's|image: raftdb:dev|image: ghcr.io/rijo-1s/raftdb:<tag>|' deploy/test/restore-job.yaml | kubectl apply -f -
+   kubectl -n raftdb wait --for=condition=complete job/raftdb-restore --timeout=300s
+   ```
+4. Start node 1 alone. The entrypoint reads three variables, each a space-separated list of pod ordinals: `RAFTDB_MEMBERS`
+   (members when the node starts), `RAFTDB_KNOWN` (nodes that may join later) and `RAFTDB_JOIN` (nodes that start with
+   `--join`).
+   ```
+   kubectl kustomize deploy/overlays/production | sed 's/^  replicas: 3$/  replicas: 0/' | kubectl apply -f -
+   kubectl -n raftdb set env statefulset/raftdb RAFTDB_MEMBERS=0 RAFTDB_KNOWN="1 2"
+   kubectl -n raftdb scale statefulset/raftdb --replicas=1
+   kubectl -n raftdb wait --for=condition=Ready pod/raftdb-0 --timeout=300s
+   ```
+   Read some keys with an application certificate to check the data.
+5. Add node 2. Start its pod with `--join`, then add it to the cluster from a pod that carries a client certificate with the
+   `admin` role:
+   ```
+   kubectl -n raftdb set env statefulset/raftdb RAFTDB_MEMBERS=0 RAFTDB_KNOWN="1 2" RAFTDB_JOIN=1
+   kubectl -n raftdb scale statefulset/raftdb --replicas=2
+   kubectl -n raftdb wait --for=jsonpath='{.status.phase}'=Running pod/raftdb-1 --timeout=180s
+   raftdb add-node --cluster 1=raftdb-0.raftdb.raftdb.svc.cluster.local:6001 --tls-ca ca.pem --tls-cert client.pem --tls-key client.key 2
+   kubectl -n raftdb wait --for=condition=Ready pod/raftdb-1 --timeout=300s
+   ```
+   Right after an election the command can answer "retry shortly"; repeat it after a few seconds.
+6. Add node 3 the same way, with `RAFTDB_MEMBERS="0 1"`, `RAFTDB_JOIN=2`, `--replicas=3`, the cluster list of nodes 1 and 2, and
+   node id `3`.
+7. Make every node write a snapshot of its own (next section), then return to the normal configuration and restart the pods
+   one at a time, highest ordinal first:
+   ```
+   kubectl -n raftdb set env statefulset/raftdb RAFTDB_MEMBERS- RAFTDB_KNOWN- RAFTDB_JOIN-
+   kubectl -n raftdb delete pod raftdb-2 --wait=true
+   kubectl -n raftdb wait --for=condition=Ready pod/raftdb-2 --timeout=300s
+   ```
+   Repeat for `raftdb-1` and `raftdb-0`.
+
+### Do not restart a new node too early
+
+A node that joined by receiving a snapshot older than its own addition is treated as removed if it restarts without `--join`
+before it has written a snapshot of its own. It writes `node.removed` and refuses to start until its volume is wiped
+(`refusing to start: node N was removed from the cluster`). Keeping `--join` is not a fix: a node started with `--join` does
+not take part in elections.
+
+A node writes a snapshot after `--compaction-threshold` applied entries (default 50). After adding nodes, write at least 120
+small keys, then check that each pod's snapshot file changed before you restart anything:
+
+```
+kubectl -n raftdb exec raftdb-1 -- stat -c '%Y-%s' /data/node.wal.snapshot
+```
+
+Run it before and after the writes; the value must differ. Do not use `raft_snapshots_taken_total` for this: it is never
+incremented and always reads 0.
+
+## Removing and replacing a node
+
+Tested for the node with the highest ordinal (`raftdb-2`, id 3) by `scripts/k8s_membership_smoke.sh`. A StatefulSet scales down
+from the highest ordinal, so other nodes cannot be retired this way. Use a client certificate with the `admin` role.
+
+1. Check that the node is not the leader. A leader cannot remove itself, and the error does not say so:
+   ```
+   cannot remove node: not leader, not a member, another config change is in flight, or this leader has not yet applied its
+   first entry after the election (retry shortly)
+   ```
+   With monitoring installed, `raft_is_leader == 1` shows the leader. If the leader is `raftdb-2`, restart that pod so that
+   another node wins the election, and check again.
+2. Remove it: `raftdb remove-node --cluster <the three addresses> <tls flags> 3`.
+3. Write at least 120 small keys and wait until both remaining nodes have a new snapshot file (see above). This matters: if the
+   removal is still in the leader's log, a fresh node 3 replays its own removal when it joins, stays removed for good and writes
+   `node.removed`. Once the leader has compacted past the removal, the joiner receives a snapshot that already contains it.
+4. Retire the pod and wipe its volume:
+   ```
+   kubectl -n raftdb scale statefulset/raftdb --replicas=2
+   kubectl -n raftdb wait --for=delete pod/raftdb-2 --timeout=180s
+   kubectl -n raftdb delete pvc data-raftdb-2
+   ```
+5. To bring the node back, start it with `--join` and add it:
+   ```
+   kubectl -n raftdb set env statefulset/raftdb RAFTDB_MEMBERS="0 1" RAFTDB_JOIN=2
+   kubectl -n raftdb scale statefulset/raftdb --replicas=3
+   kubectl -n raftdb wait --for=jsonpath='{.status.phase}'=Running pod/raftdb-2 --timeout=180s
+   raftdb add-node --cluster <addresses of nodes 1 and 2> <tls flags> 3
+   ```
+6. Write at least 120 small keys and wait for node 3 to write a snapshot of its own, then remove the variables and restart
+   `raftdb-2`:
+   ```
+   kubectl -n raftdb set env statefulset/raftdb RAFTDB_MEMBERS- RAFTDB_JOIN-
+   kubectl -n raftdb delete pod raftdb-2 --wait=true
+   ```
 
 ## Disk space
 
@@ -151,9 +265,9 @@ Growing a volume requires a storage class that supports expansion. Edit the Pers
 
 ## Scaling and membership
 
-The cluster has three nodes. Changing `replicas` in the StatefulSet does not change raftdb membership and is not supported.
-Adding or removing a node is a raftdb operation (`add-node`, `remove-node`, `docs/operations.md`), and the entrypoint would
-also need its peer list changed. This is not automated or tested here.
+The cluster has three nodes. Changing `replicas` in the StatefulSet does not change raftdb membership. Rebuilding from a backup
+and removing or replacing node 3 are covered above and tested. Growing beyond three nodes, which also needs `REPLICAS`, the
+Service and the PodDisruptionBudget to change, and replacing a node other than the highest ordinal, are not tested.
 
 ## Troubleshooting
 
@@ -168,6 +282,9 @@ kubectl -n raftdb get events --sort-by=.lastTimestamp | tail -20
 
 | Symptom | Likely cause | Check |
 |---|---|---|
+| Pod restarts in a loop, log says `refusing to start: node N was removed from the cluster` | The node restarted without `--join` before it had written its own snapshot, or it replayed its own earlier removal | Wipe the volume and add the node again as described in "Removing and replacing a node" |
+| `remove-node` keeps answering "cannot remove node: not leader, not a member, ..." | The target is the current leader, or not a member | `raft_is_leader`; restart the leader if it is the target, then retry |
+| `raft_snapshots_taken_total` stays 0 | The counter is not implemented | Compare `stat -c '%Y-%s' /data/node.wal.snapshot` before and after writes |
 | Pod `0/1`, events show readiness probe 503 | The node is running but cannot serve or redirect, usually because it has not heard from a leader | Look for `peer_unreachable` in the logs of all pods; check DNS, TLS and authorization errors |
 | Pod restarts at start, log says `TLS_DIR is set but ... is missing` | The Secret `raftdb-tls` is missing or incomplete | `kubectl -n raftdb get secret raftdb-tls` |
 | Pod restarts at start, log says `AUTHZ_FILE ... is missing` | The ConfigMap `raftdb-authz` is missing | `kubectl -n raftdb get configmap raftdb-authz` |
@@ -181,7 +298,7 @@ kubectl -n raftdb get events --sort-by=.lastTimestamp | tail -20
 
 ## Known limitations
 
-- No automated disaster-recovery rebuild, no automated membership changes.
+- The rebuild and membership procedures are manual. Growth beyond three nodes and replacing nodes other than the highest ordinal are untested.
 - Node identity binding is not used, because all pods share one node certificate (`docs/kubernetes-authz.md`).
 - The metrics port is unauthenticated HTTP; restrict it with the network policy.
 - Real power loss, lying disks and multi-machine network behaviour are untested, as noted in the main README.

@@ -70,5 +70,4 @@ account, and encrypt that storage. Alerts `RaftdbBackupFailed` and `RaftdbBackup
 
 ## What is tested
 
-CI takes a backup over mutual TLS and verifies that it restores (`k8s-smoke / tls-and-backup` and `k8s-authz`). The full
-rebuild of a cluster from a backup is not tested (`docs/kubernetes-operations.md`).
+CI takes a backup over mutual TLS and verifies that it restores (`k8s-smoke / tls-and-backup` and `k8s-authz`). The full rebuild of a cluster from a backup is tested by `k8s-membership` (`docs/kubernetes-operations.md`).

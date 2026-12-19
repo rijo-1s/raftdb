@@ -9,6 +9,7 @@ Everything runs on GitHub-hosted runners, which are free for public repositories
 | `k8s-smoke / smoke` | Pull requests and pushes that touch deployment code | Overlays render; deploy, write, kill a pod, read back |
 | `k8s-smoke / tls-and-backup` | Same | Mutual TLS; plaintext and certificate-less clients refused; failover; backup job with restore drill |
 | `k8s-authz` | Same | Roles: allowed and refused calls; node certificate refused as client; backup with the admin certificate |
+| `k8s-membership` | Same | Backup, destroy the cluster, rebuild from the backup, grow with `add-node`, rolling restart, `remove-node`, replace node 3, backup again |
 | `monitoring-check` | Changes to monitoring files | Alert expressions parse and rules are well formed |
 | `robustness` | Nightly, or manual | Simulations and property tests; real-process scripts (kill -9, fsync failure, TLS, disk full); Kubernetes chaos soak |
 | `release-image` | Tags starting with `v` | Builds and publishes the container image |
@@ -21,6 +22,7 @@ The repository's own `CI` workflow runs formatting, clippy and the unit and inte
 SKIP_BUILD=1 ./scripts/k8s_smoke.sh          # plaintext smoke test
 SKIP_BUILD=1 ./scripts/k8s_tls_smoke.sh      # TLS and backup
 SKIP_BUILD=1 ./scripts/k8s_authz_smoke.sh    # authorization
+SKIP_BUILD=1 ./scripts/k8s_membership_smoke.sh  # rebuild from a backup, add, remove and replace a node
 DURATION_SECONDS=600 ./scripts/k8s_chaos.sh  # chaos soak, after k8s_smoke.sh has deployed
 python3 scripts/check_alert_rules.py         # needs: pip install promql-parser pyyaml
 ```
@@ -66,6 +68,14 @@ Start a long run from the Actions tab: choose `robustness`, Run workflow, and se
   deletes, had no recovery over 15 seconds. This is evidence that the fix works, not a proof.
 - Disk guard race. The disk-full check failed intermittently because a fast writer could consume the margin between two
   one-second free-space checks. The guard now also reads free space after a burst of accepted writes.
+- A node added to a cluster is judged removed if it restarts without `--join` before it has written a snapshot of its own. It
+  then writes `node.removed` and refuses to start. Found when the rolling restart after a rebuild failed; the test now
+  makes every node write a snapshot first.
+- The metrics `raft_snapshots_taken_total` and `raft_install_snapshots_received_total` are never incremented (`metrics.rs` marks
+  them reserved) and always read 0. The test detects a compaction by the snapshot file instead.
+- A leader cannot remove itself, and the error message lists "not a member" among its reasons without naming this case.
+- A removed id can be added again only after the leader has compacted past the removal. Otherwise the fresh node replays its
+  own removal, stays removed and writes `node.removed`.
 - Pod placement. In the kind overlays all pods initially landed on one worker, so node-freeze actions did not isolate a single
   pod. The kind overlays now require one pod per node.
 
@@ -76,6 +86,6 @@ Start a long run from the Actions tab: choose `robustness`, Run workflow, and se
 - Performance. CI machines are shared and the soak writes a few operations per second.
 - Concurrent clients during the chaos run. The writer is sequential, and every check happens at the end. Linearizability is
   covered separately by the in-process simulation in `robustness`.
-- Disaster-recovery rebuild, membership changes, SIGHUP-based authorization reload, certificate rotation, rolling upgrades.
+- SIGHUP-based authorization reload, certificate rotation, rolling upgrades to a new version, growth beyond three nodes.
   The procedures are in `docs/kubernetes-operations.md`.
 - Real cloud clusters, storage classes and zones.

@@ -27,7 +27,8 @@ Supported:
 Not provided:
 
 - Changing the replica count by editing the StatefulSet. Membership changes are raftdb operations (`add-node`,
-  `remove-node`) and are not automated or tested here.
+  `remove-node`). Rebuilding from a backup and replacing node 3 are documented and tested
+  (`docs/kubernetes-operations.md`); growth beyond three nodes is not.
 - A Helm chart or an operator.
 - Encryption at rest. Use encrypted volumes and encrypt copies of backup files.
 
@@ -37,7 +38,7 @@ Not provided:
 |---|---|
 | `Dockerfile` | Multi-stage build; non-root runtime image |
 | `deploy/base/` | StatefulSet, headless Service, PodDisruptionBudget, Namespace |
-| `deploy/docker/entrypoint.sh` | Derives node id and peers from the pod name; enables TLS and authorization from the environment |
+| `deploy/docker/entrypoint.sh` | Derives node id and peers from the pod name; enables TLS, authorization and staged membership from the environment |
 | `deploy/components/tls/` | Mutual TLS |
 | `deploy/components/authz/` | Role-based authorization |
 | `deploy/components/backup/` | Backup CronJob with a restore drill, and its volume |
@@ -45,7 +46,7 @@ Not provided:
 | `deploy/components/monitoring/` | ServiceMonitor and alert rules |
 | `deploy/overlays/` | Ready-made combinations, listed below |
 | `deploy/kind/kind-config.yaml` | Local cluster with one control-plane node and three workers |
-| `deploy/test/` | Pods used only by the test scripts |
+| `deploy/test/` | Pods and a restore job used only by the test scripts |
 | `scripts/` | Certificate and authorization helpers, smoke tests, chaos soak, alert-rule checker |
 | `.github/workflows/` | CI workflows |
 
