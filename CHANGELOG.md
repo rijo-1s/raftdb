@@ -7,6 +7,8 @@ version are in `docs/releases/`.
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-19
+
 ### Added
 
 - `raftdb --version`.
@@ -23,9 +25,11 @@ version are in `docs/releases/`.
 
 ### Changed
 
-- All workspace crates are versioned 0.3.0. They were 0.1.0 in every release so far.
+- All workspace crates are versioned 0.4.0. They were 0.1.0 in every earlier release.
 - The Kubernetes documentation was rewritten.
 - README: soak testing status, a Kubernetes section and the documentation index.
+- The Kubernetes smoke tests wait for the pods to exist before waiting for them to become Ready; they failed intermittently
+  when the StatefulSet had not created its pods yet.
 
 ## [0.3.0] - 2026-12-12
 
@@ -70,7 +74,8 @@ version are in `docs/releases/`.
 - Initial release: Raft, write-ahead log and LSM storage, exactly-once sessions, backup and restore, TLS and authorization,
   metrics and operational tooling.
 
-[Unreleased]: https://github.com/rijo-1s/raftdb/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/rijo-1s/raftdb/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/rijo-1s/raftdb/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/rijo-1s/raftdb/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/rijo-1s/raftdb/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/rijo-1s/raftdb/releases/tag/v0.1.0
