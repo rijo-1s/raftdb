@@ -54,7 +54,7 @@ a tag; the release workflow runs it. `set X.Y.Z` changes all of them together.
    git tag -a vX.Y.Z -m "raftdb vX.Y.Z"
    git push origin vX.Y.Z
    ```
-5. The `release-image` workflow fails if the tag and crate versions differ or the notes file is missing. Otherwise it publishes
+5. The `release-image` workflow fails if the tag and crate versions differ the notes file is missing, or the notes still contain the text `TO BE ADDED`. Otherwise it publishes
    the image and creates the GitHub Release from the notes.
 6. Check that the image can be pulled without logging in:
    ```
