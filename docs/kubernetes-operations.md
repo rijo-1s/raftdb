@@ -199,22 +199,24 @@ node of the old cluster can still reach (`docs/backup-restore.md`).
    ```
    Repeat for `raftdb-1` and `raftdb-0`.
 
-### Do not restart a new node too early
+### Do not restart a new node too early (v0.4.0 and earlier)
 
-A node that joined by receiving a snapshot older than its own addition is treated as removed if it restarts without `--join`
-before it has written a snapshot of its own. It writes `node.removed` and refuses to start until its volume is wiped
-(`refusing to start: node N was removed from the cluster`). Keeping `--join` is not a fix: a node started with `--join` does
-not take part in elections.
+In v0.4.0 and earlier, a node that joined by receiving a snapshot older than its own addition was treated as removed if it
+restarted without `--join` before it had written a snapshot of its own. It wrote `node.removed` and refused to start until its
+volume was wiped (`refusing to start: node N was removed from the cluster`). Keeping `--join` is not a fix: a node started with
+`--join` does not take part in elections. Later versions record the joining node in the snapshot they store, so the restart is
+safe at any time. The steps below stay correct for every version.
 
-A node writes a snapshot after `--compaction-threshold` applied entries (default 50). After adding nodes, write at least 120
-small keys, then check that each pod's snapshot file changed before you restart anything:
+A node writes a snapshot after `--compaction-threshold` applied entries (default 50). On v0.4.0 and earlier, write at least 120
+small keys after adding nodes, then check that each pod's snapshot file changed before you restart anything:
 
 ```
 kubectl -n raftdb exec raftdb-1 -- stat -c '%Y-%s' /data/node.wal.snapshot
 ```
 
-Run it before and after the writes; the value must differ. Do not use `raft_snapshots_taken_total` for this: it is never
-incremented and always reads 0.
+Run it before and after the writes; the value must differ. On those versions `raft_snapshots_taken_total` is never incremented and
+always reads 0. Later versions count compactions in it, so a value of 1 or more on the new node shows that it wrote a snapshot
+of its own.
 
 ## Removing and replacing a node
 
@@ -284,7 +286,7 @@ kubectl -n raftdb get events --sort-by=.lastTimestamp | tail -20
 |---|---|---|
 | Pod restarts in a loop, log says `refusing to start: node N was removed from the cluster` | The node restarted without `--join` before it had written its own snapshot, or it replayed its own earlier removal | Wipe the volume and add the node again as described in "Removing and replacing a node" |
 | `remove-node` keeps answering "cannot remove node: not leader, not a member, ..." | The target is the current leader, or not a member | `raft_is_leader`; restart the leader if it is the target, then retry |
-| `raft_snapshots_taken_total` stays 0 | The counter is not implemented | Compare `stat -c '%Y-%s' /data/node.wal.snapshot` before and after writes |
+| `raft_snapshots_taken_total` stays 0 | v0.4.0 and earlier: the counter is not implemented | Compare `stat -c '%Y-%s' /data/node.wal.snapshot` before and after writes |
 | Pod `0/1`, events show readiness probe 503 | The node is running but cannot serve or redirect, usually because it has not heard from a leader | Look for `peer_unreachable` in the logs of all pods; check DNS, TLS and authorization errors |
 | Pod restarts at start, log says `TLS_DIR is set but ... is missing` | The Secret `raftdb-tls` is missing or incomplete | `kubectl -n raftdb get secret raftdb-tls` |
 | Pod restarts at start, log says `AUTHZ_FILE ... is missing` | The ConfigMap `raftdb-authz` is missing | `kubectl -n raftdb get configmap raftdb-authz` |

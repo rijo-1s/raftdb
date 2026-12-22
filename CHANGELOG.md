@@ -7,6 +7,14 @@ version are in `docs/releases/`.
 
 ## [Unreleased]
 
+### Fixed
+
+- A node that joins a cluster by receiving a snapshot now records itself in the snapshot it stores. Before, restarting it
+  without `--join` before it had written a snapshot of its own made it judge itself removed; it wrote `node.removed` and
+  refused to start.
+- `raft_snapshots_taken_total` and `raft_install_snapshots_received_total` now count compactions and applied snapshot installs.
+  They always read 0 before.
+
 ## [0.4.0] - 2026-12-19
 
 ### Added

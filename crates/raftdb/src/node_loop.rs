@@ -724,6 +724,8 @@ impl NodeLoop {
 
     fn after_step(&mut self) {
         self.poll_disk();
+        self.metrics
+            .set_snapshot_counts(self.kv.compactions(), self.kv.snapshot_installs());
         if self.kv.raft.is_removed() && self.removed_marker.is_some() {
             if let Some(path) = self.removed_marker.take() {
                 // Durable before we stop serving: a restart must not revive
