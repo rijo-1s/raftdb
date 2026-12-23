@@ -99,6 +99,7 @@ echo "authz_denied log lines: $DENIED"
 
 step "kill pod raftdb-1; admin still reads the data"
 kubectl -n "$NS" delete pod raftdb-1 --wait=true
+until kubectl -n "$NS" get pod raftdb-1 >/dev/null 2>&1; do sleep 1; done  # the controller needs a moment to recreate a deleted pod
 kubectl -n "$NS" wait --for=condition=Ready pod/raftdb-1 --timeout=300s
 # shellcheck disable=SC2086
 cexec raftdb get --cluster "$CL" $ADM authz-smoke | grep -q "admin-wrote"

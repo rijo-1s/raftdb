@@ -32,8 +32,16 @@ retry() {
     sleep "$pause"
   done
 }
-wait_running() { kubectl -n "$NS" wait --for=jsonpath='{.status.phase}'=Running "pod/$1" --timeout=180s; }
-wait_ready() { kubectl -n "$NS" wait --for=condition=Ready "pod/$1" --timeout=300s; }
+pod_exists() { # the StatefulSet controller needs a moment to create or recreate a pod
+  local n=0
+  until kubectl -n "$NS" get pod "$1" >/dev/null 2>&1; do
+    n=$((n + 1))
+    if [ "$n" -ge 60 ]; then echo "FAIL: pod $1 was not created"; return 1; fi
+    sleep 1
+  done
+}
+wait_running() { pod_exists "$1" && kubectl -n "$NS" wait --for=jsonpath='{.status.phase}'=Running "pod/$1" --timeout=180s; }
+wait_ready() { pod_exists "$1" && kubectl -n "$NS" wait --for=condition=Ready "pod/$1" --timeout=300s; }
 wait_all_ready() {
   local n=0
   until [ "$(kubectl -n "$NS" get pods -l app.kubernetes.io/name=raftdb --no-headers 2>/dev/null | wc -l)" -ge 3 ]; do
