@@ -1,6 +1,6 @@
 [package]
 name = "raftdb-fuzz"
-version = "0.4.0"
+version = "0.4.1"
 edition = "2021"
 publish = false
 description = "Property tests and seeded random-byte fuzz loops for every RaftDB on-disk and wire decoder"
