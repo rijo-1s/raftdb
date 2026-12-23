@@ -31,6 +31,7 @@ rexec raftdb-0 raftdb put --cluster "$CL" smoke "before-crash"
 
 step "kill pod raftdb-1 and wait for it to come back"
 kubectl -n "$NS" delete pod raftdb-1 --wait=true
+until kubectl -n "$NS" get pod raftdb-1 >/dev/null 2>&1; do sleep 1; done  # the controller needs a moment to recreate a deleted pod
 kubectl -n "$NS" wait --for=condition=Ready pod/raftdb-1 --timeout=240s
 
 step "read the key back from a different pod"

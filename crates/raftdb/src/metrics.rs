@@ -634,13 +634,11 @@ impl Metrics {
     pub fn inc_reads_confirmed(&self) {
         Self::inc(&self.reads_confirmed_total);
     }
-    #[allow(dead_code)] // reserved: KvNode's compaction is internal to apply_ready(); would need a small kv-crate API addition to hook cheaply
-    pub fn inc_snapshots_taken(&self) {
-        Self::inc(&self.snapshots_taken_total);
-    }
-    #[allow(dead_code)] // reserved, same reason as inc_snapshots_taken
-    pub fn inc_install_snapshots_received(&self) {
-        Self::inc(&self.install_snapshots_received_total);
+    /// Publishes the totals kept by `KvNode`: compactions of the local log and
+    /// snapshots received from a leader and applied.
+    pub fn set_snapshot_counts(&self, taken: u64, installed: u64) {
+        Self::set(&self.snapshots_taken_total, taken);
+        Self::set(&self.install_snapshots_received_total, installed);
     }
 
     pub fn add_batch(&self, writes: u64, bytes: u64) {
@@ -1307,6 +1305,19 @@ mod tests {
     use super::*;
     use std::collections::{BTreeMap, HashMap, HashSet};
     use std::sync::Arc;
+
+    #[test]
+    fn snapshot_counts_are_published() {
+        let m = Metrics::default();
+        m.set_snapshot_counts(3, 2);
+        assert_eq!(m.snapshots_taken_total.load(Ordering::Relaxed), 3);
+        assert_eq!(
+            m.install_snapshots_received_total.load(Ordering::Relaxed),
+            2
+        );
+        m.set_snapshot_counts(4, 2);
+        assert_eq!(m.snapshots_taken_total.load(Ordering::Relaxed), 4);
+    }
 
     // ---- a strict reader for the exposition format ----------------------
 

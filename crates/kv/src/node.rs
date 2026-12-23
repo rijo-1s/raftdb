@@ -20,6 +20,10 @@ pub struct KvNode<L: LogStore = MemLog, S: StateMachine = KvStore> {
     /// small in tests so compaction actually triggers.
     compaction_threshold: usize,
     applied_since_snapshot: usize,
+    /// Compactions of the local log completed since start.
+    compactions: u64,
+    /// Snapshots received from a leader and applied since start.
+    snapshot_installs: u64,
     /// While true, compaction is deferred (the log keeps growing). Set by the
     /// host when the data volume is nearly full: a snapshot or log rewrite
     /// needs extra room while it runs and an out-of-space error there is
@@ -133,6 +137,8 @@ impl<L: LogStore, S: StateMachine> KvNode<L, S> {
             store,
             compaction_threshold,
             applied_since_snapshot: 0,
+            compactions: 0,
+            snapshot_installs: 0,
             compaction_paused: false,
             snapshot_space_check: None,
         })
@@ -208,6 +214,7 @@ impl<L: LogStore, S: StateMachine> KvNode<L, S> {
                 .restore_from_snapshot(&snapshot, boundary)
                 .expect("leader-sent snapshot must be well-formed");
             self.applied_since_snapshot = 0;
+            self.snapshot_installs += 1;
         }
 
         let committed = self.raft.take_committed();
@@ -244,7 +251,18 @@ impl<L: LogStore, S: StateMachine> KvNode<L, S> {
                 self.applied_since_snapshot = 0;
             } else if self.raft.compact_log(snapshot).is_some() {
                 self.applied_since_snapshot = 0;
+                self.compactions += 1;
             }
         }
+    }
+
+    /// Compactions of the local log completed since start.
+    pub fn compactions(&self) -> u64 {
+        self.compactions
+    }
+
+    /// Snapshots received from a leader and applied since start.
+    pub fn snapshot_installs(&self) -> u64 {
+        self.snapshot_installs
     }
 }

@@ -70,9 +70,9 @@ Start a long run from the Actions tab: choose `robustness`, Run workflow, and se
   one-second free-space checks. The guard now also reads free space after a burst of accepted writes.
 - A node added to a cluster is judged removed if it restarts without `--join` before it has written a snapshot of its own. It
   then writes `node.removed` and refuses to start. Found when the rolling restart after a rebuild failed; the test now
-  makes every node write a snapshot first.
+  makes every node write a snapshot first. Fixed after v0.4.0: a joining node now records itself in the snapshot it stores.
 - The metrics `raft_snapshots_taken_total` and `raft_install_snapshots_received_total` are never incremented (`metrics.rs` marks
-  them reserved) and always read 0. The test detects a compaction by the snapshot file instead.
+  them reserved) and always read 0. The test detects a compaction by the snapshot file instead. Fixed after v0.4.0: the counters are now published.
 - A leader cannot remove itself, and the error message lists "not a member" among its reasons without naming this case.
 - A removed id can be added again only after the leader has compacted past the removal. Otherwise the fresh node replays its
   own removal, stays removed and writes `node.removed`.

@@ -85,13 +85,13 @@ WantedBy=multi-user.target
 - Limits found while testing on Kubernetes (`docs/kubernetes-testing.md`):
   - A leader cannot remove itself. `remove-node` for the leader's own id is refused; restart the leader first so that another
     node wins the election.
-  - A node that joined by receiving a snapshot older than its own addition is treated as removed if it restarts without
-    `--join` before it has written a snapshot of its own. It writes `node.removed` and refuses to start. After `add-node`,
-    write more than `--compaction-threshold` entries and check that the node's `node.wal.snapshot` file changed before any
-    restart.
+  - In v0.4.0 and earlier, a node that joined by receiving a snapshot older than its own addition was treated as removed if it
+    restarted without `--join` before it had written a snapshot of its own. It wrote `node.removed` and refused to start. Later
+    versions record the joining node in the snapshot they store, so this no longer applies.
   - A removed id can be added again only after the leader has compacted past the removal. Otherwise the fresh node replays
     its own removal and stays removed.
-  - `raft_snapshots_taken_total` and `raft_install_snapshots_received_total` are never incremented and always read 0.
+  - In v0.4.0 and earlier, `raft_snapshots_taken_total` and `raft_install_snapshots_received_total` were never incremented and
+    always read 0. Later versions count compactions and applied snapshot installs.
 - With TLS, every node and client uses the same flags. A plaintext node cannot join a TLS cluster.
 
 ## 5. Backups

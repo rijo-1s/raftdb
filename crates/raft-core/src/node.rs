@@ -1389,8 +1389,23 @@ impl<L: LogStore> RaftNode<L> {
             if im_a_member {
                 self.active = true;
             }
-            self.log
-                .install_snapshot(last_included_index, last_included_term, data, peers);
+            // A node that is still joining has not applied the AddNode entry
+            // that names it, and the leader's snapshot predates that entry, so
+            // `peers` does not list it. Persisting the snapshot as sent would
+            // make the node judge itself removed if it restarts before it has
+            // taken a snapshot of its own (see `construct`). The node is being
+            // added, so it records itself as a member.
+            let mut persisted_peers = peers;
+            if !im_a_member && !self.active && !self.removed {
+                persisted_peers.push(self.id);
+                persisted_peers.sort_unstable();
+            }
+            self.log.install_snapshot(
+                last_included_index,
+                last_included_term,
+                data,
+                persisted_peers,
+            );
             self.commit_index = self.commit_index.max(last_included_index);
             self.last_applied = self.last_applied.max(last_included_index);
             self.pending_snapshot = Some(data_for_caller);

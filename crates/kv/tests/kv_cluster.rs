@@ -213,6 +213,14 @@ fn lagging_follower_rebuilds_correct_kv_state_via_snapshot() {
             "key {k} must have the correct value after catching up via snapshot"
         );
     }
+    assert!(
+        cluster.nodes[&leader].compactions() >= 1,
+        "the leader compacted its log, and the count must show it"
+    );
+    assert!(
+        lagging_node.snapshot_installs() >= 1,
+        "the follower applied a snapshot from the leader, and the count must show it"
+    );
 }
 
 /// Compaction needs room for its own snapshot. When the host says there is
