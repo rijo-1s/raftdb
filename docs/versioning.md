@@ -84,6 +84,7 @@ Fixes are made on `main` and shipped in the next release. Earlier versions are n
 
 | Version | Date | Notes |
 |---|---|---|
+| v0.4.1 | 2026-12-23 | `docs/releases/v0.4.1.md` |
 | v0.4.0 | 2026-12-19 | `docs/releases/v0.4.0.md` |
 | v0.3.0 | 2026-12-12 | `docs/releases/v0.3.0.md` |
 | v0.2.0 | 2026-12-09 | `docs/releases/v0.2.0.md` |

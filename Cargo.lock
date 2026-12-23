@@ -519,7 +519,7 @@ checksum = "8f42a60cbdf9a97f5d2305f08a87dc4e09308d1276d28c869c684d7777685682"
 
 [[package]]
 name = "kv"
-version = "0.4.0"
+version = "0.4.1"
 dependencies = [
  "raft-core",
  "storage",
@@ -836,11 +836,11 @@ dependencies = [
 
 [[package]]
 name = "raft-core"
-version = "0.4.0"
+version = "0.4.1"
 
 [[package]]
 name = "raftdb"
-version = "0.4.0"
+version = "0.4.1"
 dependencies = [
  "base64 0.22.1",
  "clap",
@@ -863,7 +863,7 @@ dependencies = [
 
 [[package]]
 name = "raftdb-bench"
-version = "0.4.0"
+version = "0.4.1"
 dependencies = [
  "kv",
  "raft-core",
@@ -876,7 +876,7 @@ dependencies = [
 
 [[package]]
 name = "raftdb-fuzz"
-version = "0.4.0"
+version = "0.4.1"
 dependencies = [
  "kv",
  "proptest",
@@ -890,7 +890,7 @@ dependencies = [
 
 [[package]]
 name = "raftdb-log"
-version = "0.4.0"
+version = "0.4.1"
 dependencies = [
  "serde_json",
  "tracing",
@@ -899,7 +899,7 @@ dependencies = [
 
 [[package]]
 name = "raftdb-proto"
-version = "0.4.0"
+version = "0.4.1"
 dependencies = [
  "indexmap 2.2.6",
  "prost",
@@ -1200,7 +1200,7 @@ dependencies = [
 
 [[package]]
 name = "storage"
-version = "0.4.0"
+version = "0.4.1"
 dependencies = [
  "raft-core",
  "storage",

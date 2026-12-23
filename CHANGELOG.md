@@ -7,6 +7,8 @@ version are in `docs/releases/`.
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-23
+
 ### Fixed
 
 - A node that joins a cluster by receiving a snapshot now records itself in the snapshot it stores. Before, restarting it
@@ -14,6 +16,11 @@ version are in `docs/releases/`.
   refused to start.
 - `raft_snapshots_taken_total` and `raft_install_snapshots_received_total` now count compactions and applied snapshot installs.
   They always read 0 before.
+
+### Changed
+
+- The Kubernetes test scripts wait for a deleted pod to be recreated before waiting on it; they failed intermittently when
+  they waited before the StatefulSet controller had recreated the pod.
 
 ## [0.4.0] - 2026-12-19
 
@@ -82,7 +89,8 @@ version are in `docs/releases/`.
 - Initial release: Raft, write-ahead log and LSM storage, exactly-once sessions, backup and restore, TLS and authorization,
   metrics and operational tooling.
 
-[Unreleased]: https://github.com/rijo-1s/raftdb/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/rijo-1s/raftdb/compare/v0.4.1...HEAD
+[0.4.1]: https://github.com/rijo-1s/raftdb/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/rijo-1s/raftdb/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/rijo-1s/raftdb/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/rijo-1s/raftdb/compare/v0.1.0...v0.2.0
