@@ -1,0 +1,293 @@
+Name:             raftdb-0
+Namespace:        raftdb
+Priority:         0
+Service Account:  default
+Node:             raftdb-worker/172.18.0.3
+Start Time:       Wed, 23 Dec 2026 15:20:06 +0000
+Labels:           app.kubernetes.io/name=raftdb
+                  apps.kubernetes.io/pod-index=0
+                  controller-revision-hash=raftdb-68c6764bf9
+                  statefulset.kubernetes.io/pod-name=raftdb-0
+Annotations:      <none>
+Status:           Running
+SeccompProfile:   RuntimeDefault
+IP:               10.244.3.32
+IPs:
+  IP:           10.244.3.32
+Controlled By:  StatefulSet/raftdb
+Containers:
+  raftdb:
+    Container ID:   containerd://847d7d0e368b1b9055d6992326e727e5181e6081b1afe75f995d9a6b512a5d4a
+    Image:          raftdb:dev
+    Image ID:       sha256:53c22681eea94a64db10ff1d6a9754492c1282dabcd61e846afe418f68c694d0
+    Ports:          6001/TCP (grpc), 9100/TCP (metrics)
+    Host Ports:     0/TCP (grpc), 0/TCP (metrics)
+    State:          Running
+      Started:      Wed, 23 Dec 2026 15:20:06 +0000
+    Ready:          True
+    Restart Count:  0
+    Limits:
+      memory:  1Gi
+    Requests:
+      cpu:      250m
+      memory:   256Mi
+    Liveness:   http-get http://:metrics/healthz delay=0s timeout=1s period=10s #success=1 #failure=3
+    Readiness:  http-get http://:metrics/readyz delay=0s timeout=1s period=5s #success=1 #failure=3
+    Startup:    http-get http://:metrics/healthz delay=0s timeout=1s period=2s #success=1 #failure=60
+    Environment:
+      NAMESPACE:      raftdb (v1:metadata.namespace)
+      REPLICAS:       3
+      SERVICE:        raftdb
+      RAFTDB_ENGINE:  lsm
+    Mounts:
+      /data from data (rw)
+      /tmp from tmp (rw)
+Conditions:
+  Type                        Status
+  PodReadyToStartContainers   True 
+  Initialized                 True 
+  Ready                       True 
+  ContainersReady             True 
+  PodScheduled                True 
+Volumes:
+  data:
+    Type:       PersistentVolumeClaim (a reference to a PersistentVolumeClaim in the same namespace)
+    ClaimName:  data-raftdb-0
+    ReadOnly:   false
+  tmp:
+    Type:                     EmptyDir (a temporary directory that shares a pod's lifetime)
+    Medium:                   
+    SizeLimit:                <unset>
+QoS Class:                    Burstable
+Node-Selectors:               <none>
+Tolerations:                  node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                              node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+Topology Spread Constraints:  kubernetes.io/hostname:ScheduleAnyway when max skew 1 is exceeded for selector app.kubernetes.io/name=raftdb
+Events:
+  Type    Reason     Age    From               Message
+  ----    ------     ----   ----               -------
+  Normal  Scheduled  4m13s  default-scheduler  Successfully assigned raftdb/raftdb-0 to raftdb-worker
+  Normal  Pulled     4m13s  kubelet            spec.containers{raftdb}: Container image "raftdb:dev" already present on machine and can be accessed by the pod
+  Normal  Created    4m13s  kubelet            spec.containers{raftdb}: Container created
+  Normal  Started    4m13s  kubelet            spec.containers{raftdb}: Container started
+
+
+Name:             raftdb-1
+Namespace:        raftdb
+Priority:         0
+Service Account:  default
+Node:             raftdb-worker2/172.18.0.5
+Start Time:       Wed, 23 Dec 2026 15:19:33 +0000
+Labels:           app.kubernetes.io/name=raftdb
+                  apps.kubernetes.io/pod-index=1
+                  controller-revision-hash=raftdb-68c6764bf9
+                  statefulset.kubernetes.io/pod-name=raftdb-1
+Annotations:      <none>
+Status:           Running
+SeccompProfile:   RuntimeDefault
+IP:               10.244.2.35
+IPs:
+  IP:           10.244.2.35
+Controlled By:  StatefulSet/raftdb
+Containers:
+  raftdb:
+    Container ID:   containerd://bf0b9104edfa123612b7508e265604a9e9d275301b1435efb310cf11f7787ed6
+    Image:          raftdb:dev
+    Image ID:       sha256:53c22681eea94a64db10ff1d6a9754492c1282dabcd61e846afe418f68c694d0
+    Ports:          6001/TCP (grpc), 9100/TCP (metrics)
+    Host Ports:     0/TCP (grpc), 0/TCP (metrics)
+    State:          Running
+      Started:      Wed, 23 Dec 2026 15:19:33 +0000
+    Ready:          True
+    Restart Count:  0
+    Limits:
+      memory:  1Gi
+    Requests:
+      cpu:      250m
+      memory:   256Mi
+    Liveness:   http-get http://:metrics/healthz delay=0s timeout=1s period=10s #success=1 #failure=3
+    Readiness:  http-get http://:metrics/readyz delay=0s timeout=1s period=5s #success=1 #failure=3
+    Startup:    http-get http://:metrics/healthz delay=0s timeout=1s period=2s #success=1 #failure=60
+    Environment:
+      NAMESPACE:      raftdb (v1:metadata.namespace)
+      REPLICAS:       3
+      SERVICE:        raftdb
+      RAFTDB_ENGINE:  lsm
+    Mounts:
+      /data from data (rw)
+      /tmp from tmp (rw)
+Conditions:
+  Type                        Status
+  PodReadyToStartContainers   True 
+  Initialized                 True 
+  Ready                       True 
+  ContainersReady             True 
+  PodScheduled                True 
+Volumes:
+  data:
+    Type:       PersistentVolumeClaim (a reference to a PersistentVolumeClaim in the same namespace)
+    ClaimName:  data-raftdb-1
+    ReadOnly:   false
+  tmp:
+    Type:                     EmptyDir (a temporary directory that shares a pod's lifetime)
+    Medium:                   
+    SizeLimit:                <unset>
+QoS Class:                    Burstable
+Node-Selectors:               <none>
+Tolerations:                  node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                              node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+Topology Spread Constraints:  kubernetes.io/hostname:ScheduleAnyway when max skew 1 is exceeded for selector app.kubernetes.io/name=raftdb
+Events:
+  Type    Reason     Age    From               Message
+  ----    ------     ----   ----               -------
+  Normal  Scheduled  4m46s  default-scheduler  Successfully assigned raftdb/raftdb-1 to raftdb-worker2
+  Normal  Pulled     4m46s  kubelet            spec.containers{raftdb}: Container image "raftdb:dev" already present on machine and can be accessed by the pod
+  Normal  Created    4m46s  kubelet            spec.containers{raftdb}: Container created
+  Normal  Started    4m46s  kubelet            spec.containers{raftdb}: Container started
+
+
+Name:             raftdb-2
+Namespace:        raftdb
+Priority:         0
+Service Account:  default
+Node:             raftdb-worker3/172.18.0.4
+Start Time:       Wed, 23 Dec 2026 15:18:25 +0000
+Labels:           app.kubernetes.io/name=raftdb
+                  apps.kubernetes.io/pod-index=2
+                  controller-revision-hash=raftdb-68c6764bf9
+                  statefulset.kubernetes.io/pod-name=raftdb-2
+Annotations:      <none>
+Status:           Running
+SeccompProfile:   RuntimeDefault
+IP:               10.244.1.26
+IPs:
+  IP:           10.244.1.26
+Controlled By:  StatefulSet/raftdb
+Containers:
+  raftdb:
+    Container ID:   containerd://ffd250818a4440b7f7514b293fbc45a828f8ccc7636e1e32fb0212d509500e36
+    Image:          raftdb:dev
+    Image ID:       sha256:53c22681eea94a64db10ff1d6a9754492c1282dabcd61e846afe418f68c694d0
+    Ports:          6001/TCP (grpc), 9100/TCP (metrics)
+    Host Ports:     0/TCP (grpc), 0/TCP (metrics)
+    State:          Running
+      Started:      Wed, 23 Dec 2026 15:18:26 +0000
+    Ready:          True
+    Restart Count:  0
+    Limits:
+      memory:  1Gi
+    Requests:
+      cpu:      250m
+      memory:   256Mi
+    Liveness:   http-get http://:metrics/healthz delay=0s timeout=1s period=10s #success=1 #failure=3
+    Readiness:  http-get http://:metrics/readyz delay=0s timeout=1s period=5s #success=1 #failure=3
+    Startup:    http-get http://:metrics/healthz delay=0s timeout=1s period=2s #success=1 #failure=60
+    Environment:
+      NAMESPACE:      raftdb (v1:metadata.namespace)
+      REPLICAS:       3
+      SERVICE:        raftdb
+      RAFTDB_ENGINE:  lsm
+    Mounts:
+      /data from data (rw)
+      /tmp from tmp (rw)
+Conditions:
+  Type                        Status
+  PodReadyToStartContainers   True 
+  Initialized                 True 
+  Ready                       True 
+  ContainersReady             True 
+  PodScheduled                True 
+Volumes:
+  data:
+    Type:       PersistentVolumeClaim (a reference to a PersistentVolumeClaim in the same namespace)
+    ClaimName:  data-raftdb-2
+    ReadOnly:   false
+  tmp:
+    Type:                     EmptyDir (a temporary directory that shares a pod's lifetime)
+    Medium:                   
+    SizeLimit:                <unset>
+QoS Class:                    Burstable
+Node-Selectors:               <none>
+Tolerations:                  node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                              node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+Topology Spread Constraints:  kubernetes.io/hostname:ScheduleAnyway when max skew 1 is exceeded for selector app.kubernetes.io/name=raftdb
+Events:
+  Type    Reason     Age    From               Message
+  ----    ------     ----   ----               -------
+  Normal  Scheduled  5m54s  default-scheduler  Successfully assigned raftdb/raftdb-2 to raftdb-worker3
+  Normal  Pulled     5m53s  kubelet            spec.containers{raftdb}: Container image "raftdb:dev" already present on machine and can be accessed by the pod
+  Normal  Created    5m53s  kubelet            spec.containers{raftdb}: Container created
+  Normal  Started    5m53s  kubelet            spec.containers{raftdb}: Container started
+
+
+Name:             raftdb-writer
+Namespace:        raftdb
+Priority:         0
+Service Account:  default
+Node:             raftdb-worker3/172.18.0.4
+Start Time:       Wed, 23 Dec 2026 14:22:54 +0000
+Labels:           app.kubernetes.io/name=raftdb-writer
+                  raftdb.io/client=true
+Annotations:      <none>
+Status:           Running
+SeccompProfile:   RuntimeDefault
+IP:               10.244.1.4
+IPs:
+  IP:  10.244.1.4
+Containers:
+  writer:
+    Container ID:  containerd://5ff814d82aa437173e2cb6ae8d30562d2a255c915daf2446bf0a6c109e31817c
+    Image:         raftdb:dev
+    Image ID:      sha256:53c22681eea94a64db10ff1d6a9754492c1282dabcd61e846afe418f68c694d0
+    Port:          <none>
+    Host Port:     <none>
+    Command:
+      /bin/sh
+      -c
+    Args:
+      : > /work/acked.log
+      : > /work/failed.log
+      i=0
+      while [ ! -f /work/stop ]; do
+        i=$((i+1))
+        if timeout 20 raftdb put --cluster "$CL" "k-$i" "v-$i-end" >/dev/null 2>&1 </dev/null; then
+          echo "$i" >> /work/acked.log
+        else
+          echo "$i" >> /work/failed.log
+        fi
+        sleep "$PAUSE"
+      done
+      touch /work/done
+      exec sleep 86400
+      
+    State:          Running
+      Started:      Wed, 23 Dec 2026 14:22:55 +0000
+    Ready:          True
+    Restart Count:  0
+    Environment:
+      CL:     1=raftdb-0.raftdb.raftdb.svc.cluster.local:6001,2=raftdb-1.raftdb.raftdb.svc.cluster.local:6001,3=raftdb-2.raftdb.raftdb.svc.cluster.local:6001
+      PAUSE:  0.2
+    Mounts:
+      /tmp from tmp (rw)
+      /work from work (rw)
+Conditions:
+  Type                        Status
+  PodReadyToStartContainers   True 
+  Initialized                 True 
+  Ready                       True 
+  ContainersReady             True 
+  PodScheduled                True 
+Volumes:
+  work:
+    Type:       EmptyDir (a temporary directory that shares a pod's lifetime)
+    Medium:     
+    SizeLimit:  <unset>
+  tmp:
+    Type:        EmptyDir (a temporary directory that shares a pod's lifetime)
+    Medium:      
+    SizeLimit:   <unset>
+QoS Class:       BestEffort
+Node-Selectors:  <none>
+Tolerations:     node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                 node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+Events:          <none>

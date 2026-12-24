@@ -1,0 +1,9 @@
+raftdb entrypoint: id=1 peers=2=raftdb-1.raftdb.raftdb.svc.cluster.local:6001,3=raftdb-2.raftdb.raftdb.svc.cluster.local:6001 known= join=no tls=off authz=off
+2026-12-23T15:20:06.772701Z  INFO raftdb_log::events: node starting event="node_started" node=1 bind=0.0.0.0:6001 peers=2,3 data_dir=/data engine=lsm join=false
+2026-12-23T15:20:06.772729Z  INFO raftdb_log::events: serving /metrics, /healthz and /readyz event="metrics_listening" node=1 addr=0.0.0.0:9100
+2026-12-23T15:21:04.455391Z  WARN raftdb_log::events: node loop stall event="diag_stall" node=1 what=tick_late millis=24982
+2026-12-23T15:21:04.458799Z  WARN h2::proto::streams::recv: recv_reset; remotely-reset pending-accept streams reached limit (20)
+2026-12-23T15:21:59.564353Z  WARN raftdb_log::events: node loop stall event="diag_stall" node=1 what=tick_late millis=25008
+2026-12-23T15:21:59.565529Z  WARN h2::proto::streams::recv: recv_reset; remotely-reset pending-accept streams reached limit (20)
+2026-12-23T15:22:30.220557Z  INFO raftdb_log::events: became leader event="became_leader" node=1 term=39
+2026-12-23T15:22:32.215911Z  WARN raftdb_log::events: outbound RPC to a peer failed event="peer_unreachable" node=1 peer=3 error=no reply within 2s suppressed=0

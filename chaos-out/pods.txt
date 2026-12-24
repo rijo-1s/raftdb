@@ -1,0 +1,5 @@
+NAME            READY   STATUS    RESTARTS   AGE     IP            NODE             NOMINATED NODE   READINESS GATES
+raftdb-0        1/1     Running   0          4m13s   10.244.3.32   raftdb-worker    <none>           <none>
+raftdb-1        1/1     Running   0          4m46s   10.244.2.35   raftdb-worker2   <none>           <none>
+raftdb-2        1/1     Running   0          5m54s   10.244.1.26   raftdb-worker3   <none>           <none>
+raftdb-writer   1/1     Running   0          61m     10.244.1.4    raftdb-worker3   <none>           <none>
