@@ -1,0 +1,413 @@
+LAST SEEN   TYPE      REASON             OBJECT               MESSAGE
+60m         Normal    Killing            pod/raftdb-1         Stopping container raftdb
+60m         Normal    Created            pod/raftdb-1         Container created
+60m         Normal    Scheduled          pod/raftdb-1         Successfully assigned raftdb/raftdb-1 to raftdb-worker2
+60m         Normal    Pulled             pod/raftdb-1         Container image "raftdb:dev" already present on machine and can be accessed by the pod
+60m         Normal    Started            pod/raftdb-1         Container started
+60m         Normal    Killing            pod/raftdb-1         Stopping container raftdb
+60m         Normal    Scheduled          pod/raftdb-1         Successfully assigned raftdb/raftdb-1 to raftdb-worker2
+60m         Normal    Created            pod/raftdb-1         Container created
+60m         Normal    Pulled             pod/raftdb-1         Container image "raftdb:dev" already present on machine and can be accessed by the pod
+60m         Normal    Started            pod/raftdb-1         Container started
+59m         Normal    Killing            pod/raftdb-0         Stopping container raftdb
+59m         Normal    Scheduled          pod/raftdb-0         Successfully assigned raftdb/raftdb-0 to raftdb-worker
+59m         Normal    Pulled             pod/raftdb-0         Container image "raftdb:dev" already present on machine and can be accessed by the pod
+59m         Normal    Created            pod/raftdb-0         Container created
+59m         Normal    Started            pod/raftdb-0         Container started
+59m         Normal    Killing            pod/raftdb-0         Stopping container raftdb
+59m         Normal    Scheduled          pod/raftdb-2         Successfully assigned raftdb/raftdb-2 to raftdb-worker3
+59m         Normal    Killing            pod/raftdb-2         Stopping container raftdb
+58m         Normal    Scheduled          pod/raftdb-0         Successfully assigned raftdb/raftdb-0 to raftdb-worker
+58m         Normal    Started            pod/raftdb-2         Container started
+58m         Normal    Created            pod/raftdb-2         Container created
+58m         Normal    Pulled             pod/raftdb-2         Container image "raftdb:dev" already present on machine and can be accessed by the pod
+58m         Normal    Started            pod/raftdb-0         Container started
+58m         Normal    Created            pod/raftdb-0         Container created
+58m         Normal    Pulled             pod/raftdb-0         Container image "raftdb:dev" already present on machine and can be accessed by the pod
+58m         Normal    Created            pod/raftdb-0         Container created
+58m         Normal    Killing            pod/raftdb-0         Stopping container raftdb
+58m         Normal    Started            pod/raftdb-0         Container started
+58m         Normal    Pulled             pod/raftdb-0         Container image "raftdb:dev" already present on machine and can be accessed by the pod
+58m         Normal    Killing            pod/raftdb-1         Stopping container raftdb
+58m         Normal    Scheduled          pod/raftdb-1         Successfully assigned raftdb/raftdb-1 to raftdb-worker2
+58m         Normal    Pulled             pod/raftdb-1         Container image "raftdb:dev" already present on machine and can be accessed by the pod
+58m         Normal    Created            pod/raftdb-1         Container created
+58m         Normal    Started            pod/raftdb-1         Container started
+58m         Normal    Scheduled          pod/raftdb-0         Successfully assigned raftdb/raftdb-0 to raftdb-worker
+57m         Normal    Killing            pod/raftdb-1         Stopping container raftdb
+57m         Normal    Scheduled          pod/raftdb-1         Successfully assigned raftdb/raftdb-1 to raftdb-worker2
+57m         Normal    Pulled             pod/raftdb-1         Container image "raftdb:dev" already present on machine and can be accessed by the pod
+57m         Normal    Created            pod/raftdb-1         Container created
+57m         Normal    Started            pod/raftdb-1         Container started
+57m         Normal    Killing            pod/raftdb-0         Stopping container raftdb
+57m         Normal    Scheduled          pod/raftdb-0         Successfully assigned raftdb/raftdb-0 to raftdb-worker
+57m         Normal    Started            pod/raftdb-0         Container started
+57m         Normal    Pulled             pod/raftdb-0         Container image "raftdb:dev" already present on machine and can be accessed by the pod
+57m         Normal    Created            pod/raftdb-0         Container created
+56m         Normal    Scheduled          pod/raftdb-1         Successfully assigned raftdb/raftdb-1 to raftdb-worker2
+56m         Normal    Created            pod/raftdb-2         Container created
+56m         Normal    Pulled             pod/raftdb-2         Container image "raftdb:dev" already present on machine and can be accessed by the pod
+56m         Normal    Scheduled          pod/raftdb-2         Successfully assigned raftdb/raftdb-2 to raftdb-worker3
+56m         Normal    Killing            pod/raftdb-2         Stopping container raftdb
+56m         Normal    Started            pod/raftdb-2         Container started
+56m         Normal    Started            pod/raftdb-1         Container started
+56m         Normal    Created            pod/raftdb-1         Container created
+56m         Normal    Pulled             pod/raftdb-1         Container image "raftdb:dev" already present on machine and can be accessed by the pod
+56m         Normal    Killing            pod/raftdb-1         Stopping container raftdb
+55m         Normal    Created            pod/raftdb-1         Container created
+55m         Normal    Scheduled          pod/raftdb-1         Successfully assigned raftdb/raftdb-1 to raftdb-worker2
+55m         Normal    Killing            pod/raftdb-1         Stopping container raftdb
+55m         Normal    Started            pod/raftdb-1         Container started
+55m         Normal    Pulled             pod/raftdb-1         Container image "raftdb:dev" already present on machine and can be accessed by the pod
+51m         Normal    Killing            pod/raftdb-0         Stopping container raftdb
+51m         Normal    Scheduled          pod/raftdb-0         Successfully assigned raftdb/raftdb-0 to raftdb-worker
+51m         Normal    Pulled             pod/raftdb-0         Container image "raftdb:dev" already present on machine and can be accessed by the pod
+51m         Normal    Started            pod/raftdb-0         Container started
+51m         Normal    Created            pod/raftdb-0         Container created
+50m         Normal    Killing            pod/raftdb-1         Stopping container raftdb
+50m         Normal    Scheduled          pod/raftdb-1         Successfully assigned raftdb/raftdb-1 to raftdb-worker2
+50m         Normal    Pulled             pod/raftdb-1         Container image "raftdb:dev" already present on machine and can be accessed by the pod
+50m         Normal    Created            pod/raftdb-1         Container created
+50m         Normal    Started            pod/raftdb-1         Container started
+49m         Normal    Scheduled          pod/raftdb-2         Successfully assigned raftdb/raftdb-2 to raftdb-worker3
+49m         Normal    Pulled             pod/raftdb-2         Container image "raftdb:dev" already present on machine and can be accessed by the pod
+49m         Normal    Killing            pod/raftdb-2         Stopping container raftdb
+49m         Normal    Started            pod/raftdb-2         Container started
+49m         Normal    Created            pod/raftdb-2         Container created
+49m         Normal    Killing            pod/raftdb-1         Stopping container raftdb
+49m         Normal    Scheduled          pod/raftdb-1         Successfully assigned raftdb/raftdb-1 to raftdb-worker2
+49m         Normal    Started            pod/raftdb-1         Container started
+49m         Normal    Pulled             pod/raftdb-1         Container image "raftdb:dev" already present on machine and can be accessed by the pod
+49m         Normal    Created            pod/raftdb-1         Container created
+48m         Normal    Killing            pod/raftdb-0         Stopping container raftdb
+48m         Normal    Started            pod/raftdb-0         Container started
+48m         Normal    Created            pod/raftdb-0         Container created
+48m         Normal    Pulled             pod/raftdb-0         Container image "raftdb:dev" already present on machine and can be accessed by the pod
+48m         Normal    Scheduled          pod/raftdb-0         Successfully assigned raftdb/raftdb-0 to raftdb-worker
+47m         Normal    Scheduled          pod/raftdb-1         Successfully assigned raftdb/raftdb-1 to raftdb-worker2
+47m         Normal    Started            pod/raftdb-1         Container started
+47m         Normal    Killing            pod/raftdb-1         Stopping container raftdb
+47m         Normal    Pulled             pod/raftdb-1         Container image "raftdb:dev" already present on machine and can be accessed by the pod
+47m         Normal    Created            pod/raftdb-1         Container created
+47m         Normal    Killing            pod/raftdb-2         Stopping container raftdb
+47m         Normal    Scheduled          pod/raftdb-2         Successfully assigned raftdb/raftdb-2 to raftdb-worker3
+47m         Normal    Pulled             pod/raftdb-2         Container image "raftdb:dev" already present on machine and can be accessed by the pod
+47m         Normal    Created            pod/raftdb-2         Container created
+47m         Normal    Started            pod/raftdb-2         Container started
+45m         Normal    Killing            pod/raftdb-1         Stopping container raftdb
+45m         Normal    Scheduled          pod/raftdb-1         Successfully assigned raftdb/raftdb-1 to raftdb-worker2
+45m         Normal    Created            pod/raftdb-1         Container created
+45m         Normal    Pulled             pod/raftdb-1         Container image "raftdb:dev" already present on machine and can be accessed by the pod
+45m         Normal    Started            pod/raftdb-1         Container started
+45m         Normal    Scheduled          pod/raftdb-2         Successfully assigned raftdb/raftdb-2 to raftdb-worker3
+45m         Normal    Killing            pod/raftdb-2         Stopping container raftdb
+45m         Normal    Killing            pod/raftdb-1         Stopping container raftdb
+45m         Normal    Scheduled          pod/raftdb-1         Successfully assigned raftdb/raftdb-1 to raftdb-worker2
+45m         Normal    Created            pod/raftdb-2         Container created
+45m         Normal    Started            pod/raftdb-2         Container started
+45m         Normal    Pulled             pod/raftdb-2         Container image "raftdb:dev" already present on machine and can be accessed by the pod
+45m         Normal    Started            pod/raftdb-1         Container started
+45m         Normal    Pulled             pod/raftdb-1         Container image "raftdb:dev" already present on machine and can be accessed by the pod
+45m         Normal    Created            pod/raftdb-1         Container created
+44m         Normal    Created            pod/raftdb-1         Container created
+44m         Normal    Scheduled          pod/raftdb-1         Successfully assigned raftdb/raftdb-1 to raftdb-worker2
+44m         Normal    Started            pod/raftdb-1         Container started
+44m         Normal    Killing            pod/raftdb-1         Stopping container raftdb
+44m         Normal    Pulled             pod/raftdb-1         Container image "raftdb:dev" already present on machine and can be accessed by the pod
+44m         Normal    Started            pod/raftdb-1         Container started
+44m         Normal    Created            pod/raftdb-1         Container created
+44m         Normal    Pulled             pod/raftdb-1         Container image "raftdb:dev" already present on machine and can be accessed by the pod
+44m         Normal    Scheduled          pod/raftdb-1         Successfully assigned raftdb/raftdb-1 to raftdb-worker2
+44m         Normal    Killing            pod/raftdb-1         Stopping container raftdb
+43m         Normal    Scheduled          pod/raftdb-1         Successfully assigned raftdb/raftdb-1 to raftdb-worker2
+43m         Normal    Created            pod/raftdb-1         Container created
+43m         Normal    Killing            pod/raftdb-1         Stopping container raftdb
+43m         Normal    Pulled             pod/raftdb-1         Container image "raftdb:dev" already present on machine and can be accessed by the pod
+43m         Normal    Started            pod/raftdb-1         Container started
+43m         Normal    Killing            pod/raftdb-1         Stopping container raftdb
+43m         Normal    Scheduled          pod/raftdb-1         Successfully assigned raftdb/raftdb-1 to raftdb-worker2
+43m         Normal    Created            pod/raftdb-1         Container created
+43m         Normal    Started            pod/raftdb-1         Container started
+43m         Normal    Pulled             pod/raftdb-1         Container image "raftdb:dev" already present on machine and can be accessed by the pod
+42m         Normal    Killing            pod/raftdb-1         Stopping container raftdb
+42m         Normal    Created            pod/raftdb-1         Container created
+42m         Normal    Scheduled          pod/raftdb-1         Successfully assigned raftdb/raftdb-1 to raftdb-worker2
+42m         Normal    Started            pod/raftdb-1         Container started
+42m         Normal    Pulled             pod/raftdb-1         Container image "raftdb:dev" already present on machine and can be accessed by the pod
+41m         Normal    Scheduled          pod/raftdb-0         Successfully assigned raftdb/raftdb-0 to raftdb-worker
+41m         Normal    Killing            pod/raftdb-0         Stopping container raftdb
+41m         Normal    Pulled             pod/raftdb-0         Container image "raftdb:dev" already present on machine and can be accessed by the pod
+41m         Normal    Created            pod/raftdb-0         Container created
+41m         Normal    Started            pod/raftdb-0         Container started
+41m         Normal    Killing            pod/raftdb-0         Stopping container raftdb
+41m         Normal    Scheduled          pod/raftdb-0         Successfully assigned raftdb/raftdb-0 to raftdb-worker
+41m         Normal    Pulled             pod/raftdb-0         Container image "raftdb:dev" already present on machine and can be accessed by the pod
+41m         Normal    Created            pod/raftdb-0         Container created
+41m         Normal    Started            pod/raftdb-0         Container started
+39m         Normal    Pulled             pod/raftdb-1         Container image "raftdb:dev" already present on machine and can be accessed by the pod
+39m         Normal    Killing            pod/raftdb-2         Stopping container raftdb
+39m         Normal    Scheduled          pod/raftdb-2         Successfully assigned raftdb/raftdb-2 to raftdb-worker3
+39m         Normal    Pulled             pod/raftdb-2         Container image "raftdb:dev" already present on machine and can be accessed by the pod
+39m         Normal    Created            pod/raftdb-2         Container created
+39m         Normal    Started            pod/raftdb-2         Container started
+39m         Normal    Scheduled          pod/raftdb-1         Successfully assigned raftdb/raftdb-1 to raftdb-worker2
+39m         Normal    Created            pod/raftdb-1         Container created
+39m         Normal    Started            pod/raftdb-1         Container started
+39m         Normal    Killing            pod/raftdb-1         Stopping container raftdb
+39m         Normal    Created            pod/raftdb-2         Container created
+39m         Normal    Scheduled          pod/raftdb-2         Successfully assigned raftdb/raftdb-2 to raftdb-worker3
+39m         Normal    Created            pod/raftdb-1         Container created
+39m         Normal    Scheduled          pod/raftdb-1         Successfully assigned raftdb/raftdb-1 to raftdb-worker2
+39m         Normal    Killing            pod/raftdb-1         Stopping container raftdb
+39m         Normal    Started            pod/raftdb-1         Container started
+39m         Normal    Pulled             pod/raftdb-1         Container image "raftdb:dev" already present on machine and can be accessed by the pod
+39m         Normal    Started            pod/raftdb-2         Container started
+39m         Normal    Killing            pod/raftdb-2         Stopping container raftdb
+39m         Normal    Pulled             pod/raftdb-2         Container image "raftdb:dev" already present on machine and can be accessed by the pod
+35m         Normal    Killing            pod/raftdb-2         Stopping container raftdb
+35m         Normal    Scheduled          pod/raftdb-2         Successfully assigned raftdb/raftdb-2 to raftdb-worker3
+35m         Normal    Pulled             pod/raftdb-2         Container image "raftdb:dev" already present on machine and can be accessed by the pod
+35m         Normal    Created            pod/raftdb-2         Container created
+35m         Normal    Started            pod/raftdb-2         Container started
+34m         Normal    Killing            pod/raftdb-0         Stopping container raftdb
+34m         Normal    Scheduled          pod/raftdb-0         Successfully assigned raftdb/raftdb-0 to raftdb-worker
+34m         Normal    Pulled             pod/raftdb-0         Container image "raftdb:dev" already present on machine and can be accessed by the pod
+34m         Normal    Started            pod/raftdb-0         Container started
+34m         Normal    Created            pod/raftdb-0         Container created
+33m         Normal    Killing            pod/raftdb-0         Stopping container raftdb
+33m         Normal    Started            pod/raftdb-0         Container started
+33m         Normal    Scheduled          pod/raftdb-0         Successfully assigned raftdb/raftdb-0 to raftdb-worker
+33m         Normal    Pulled             pod/raftdb-0         Container image "raftdb:dev" already present on machine and can be accessed by the pod
+33m         Normal    Created            pod/raftdb-0         Container created
+32m         Normal    Killing            pod/raftdb-1         Stopping container raftdb
+32m         Normal    Started            pod/raftdb-1         Container started
+32m         Normal    Created            pod/raftdb-1         Container created
+32m         Normal    Pulled             pod/raftdb-1         Container image "raftdb:dev" already present on machine and can be accessed by the pod
+32m         Normal    Scheduled          pod/raftdb-1         Successfully assigned raftdb/raftdb-1 to raftdb-worker2
+31m         Normal    Pulled             pod/raftdb-2         Container image "raftdb:dev" already present on machine and can be accessed by the pod
+31m         Normal    Scheduled          pod/raftdb-2         Successfully assigned raftdb/raftdb-2 to raftdb-worker3
+31m         Normal    Started            pod/raftdb-2         Container started
+31m         Normal    Created            pod/raftdb-2         Container created
+31m         Normal    Pulled             pod/raftdb-1         Container image "raftdb:dev" already present on machine and can be accessed by the pod
+31m         Normal    Killing            pod/raftdb-2         Stopping container raftdb
+31m         Normal    Started            pod/raftdb-1         Container started
+31m         Normal    Created            pod/raftdb-1         Container created
+31m         Normal    Killing            pod/raftdb-1         Stopping container raftdb
+31m         Normal    Scheduled          pod/raftdb-1         Successfully assigned raftdb/raftdb-1 to raftdb-worker2
+30m         Normal    Killing            pod/raftdb-0         Stopping container raftdb
+30m         Normal    Started            pod/raftdb-0         Container started
+30m         Normal    Scheduled          pod/raftdb-0         Successfully assigned raftdb/raftdb-0 to raftdb-worker
+30m         Normal    Pulled             pod/raftdb-0         Container image "raftdb:dev" already present on machine and can be accessed by the pod
+30m         Normal    Created            pod/raftdb-0         Container created
+29m         Normal    Killing            pod/raftdb-2         Stopping container raftdb
+29m         Normal    Scheduled          pod/raftdb-2         Successfully assigned raftdb/raftdb-2 to raftdb-worker3
+29m         Normal    Pulled             pod/raftdb-2         Container image "raftdb:dev" already present on machine and can be accessed by the pod
+29m         Normal    Created            pod/raftdb-2         Container created
+29m         Normal    Started            pod/raftdb-2         Container started
+29m         Normal    Killing            pod/raftdb-0         Stopping container raftdb
+29m         Normal    Scheduled          pod/raftdb-0         Successfully assigned raftdb/raftdb-0 to raftdb-worker
+29m         Normal    Created            pod/raftdb-0         Container created
+29m         Normal    Started            pod/raftdb-0         Container started
+29m         Normal    Pulled             pod/raftdb-0         Container image "raftdb:dev" already present on machine and can be accessed by the pod
+27m         Normal    Killing            pod/raftdb-1         Stopping container raftdb
+27m         Normal    Scheduled          pod/raftdb-1         Successfully assigned raftdb/raftdb-1 to raftdb-worker2
+27m         Normal    Started            pod/raftdb-1         Container started
+27m         Normal    Created            pod/raftdb-1         Container created
+27m         Normal    Pulled             pod/raftdb-1         Container image "raftdb:dev" already present on machine and can be accessed by the pod
+26m         Normal    Killing            pod/raftdb-0         Stopping container raftdb
+26m         Normal    Started            pod/raftdb-0         Container started
+26m         Normal    Created            pod/raftdb-0         Container created
+26m         Normal    Scheduled          pod/raftdb-0         Successfully assigned raftdb/raftdb-0 to raftdb-worker
+26m         Normal    Pulled             pod/raftdb-0         Container image "raftdb:dev" already present on machine and can be accessed by the pod
+25m         Normal    Pulled             pod/raftdb-2         Container image "raftdb:dev" already present on machine and can be accessed by the pod
+25m         Normal    Created            pod/raftdb-2         Container created
+25m         Normal    Scheduled          pod/raftdb-0         Successfully assigned raftdb/raftdb-0 to raftdb-worker
+25m         Normal    Killing            pod/raftdb-0         Stopping container raftdb
+25m         Normal    Pulled             pod/raftdb-0         Container image "raftdb:dev" already present on machine and can be accessed by the pod
+25m         Normal    Started            pod/raftdb-0         Container started
+25m         Normal    Created            pod/raftdb-0         Container created
+25m         Normal    Killing            pod/raftdb-2         Stopping container raftdb
+25m         Normal    Scheduled          pod/raftdb-2         Successfully assigned raftdb/raftdb-2 to raftdb-worker3
+25m         Normal    Started            pod/raftdb-2         Container started
+24m         Normal    Killing            pod/raftdb-0         Stopping container raftdb
+24m         Normal    Scheduled          pod/raftdb-0         Successfully assigned raftdb/raftdb-0 to raftdb-worker
+24m         Normal    Killing            pod/raftdb-2         Stopping container raftdb
+24m         Normal    Scheduled          pod/raftdb-2         Successfully assigned raftdb/raftdb-2 to raftdb-worker3
+24m         Normal    Created            pod/raftdb-0         Container created
+24m         Normal    Pulled             pod/raftdb-2         Container image "raftdb:dev" already present on machine and can be accessed by the pod
+24m         Normal    Started            pod/raftdb-0         Container started
+24m         Normal    Created            pod/raftdb-2         Container created
+24m         Normal    Started            pod/raftdb-2         Container started
+24m         Normal    Pulled             pod/raftdb-0         Container image "raftdb:dev" already present on machine and can be accessed by the pod
+22m         Normal    Killing            pod/raftdb-2         Stopping container raftdb
+22m         Normal    Scheduled          pod/raftdb-2         Successfully assigned raftdb/raftdb-2 to raftdb-worker3
+22m         Normal    Created            pod/raftdb-2         Container created
+22m         Normal    Pulled             pod/raftdb-2         Container image "raftdb:dev" already present on machine and can be accessed by the pod
+22m         Normal    Started            pod/raftdb-2         Container started
+22m         Normal    Killing            pod/raftdb-0         Stopping container raftdb
+22m         Normal    Scheduled          pod/raftdb-0         Successfully assigned raftdb/raftdb-0 to raftdb-worker
+22m         Normal    Started            pod/raftdb-0         Container started
+22m         Normal    Created            pod/raftdb-0         Container created
+22m         Normal    Pulled             pod/raftdb-0         Container image "raftdb:dev" already present on machine and can be accessed by the pod
+20m         Normal    Scheduled          pod/raftdb-2         Successfully assigned raftdb/raftdb-2 to raftdb-worker3
+20m         Normal    Started            pod/raftdb-0         Container started
+20m         Normal    Killing            pod/raftdb-0         Stopping container raftdb
+20m         Normal    Started            pod/raftdb-2         Container started
+20m         Normal    Created            pod/raftdb-2         Container created
+20m         Normal    Pulled             pod/raftdb-2         Container image "raftdb:dev" already present on machine and can be accessed by the pod
+20m         Normal    Killing            pod/raftdb-2         Stopping container raftdb
+20m         Normal    Scheduled          pod/raftdb-0         Successfully assigned raftdb/raftdb-0 to raftdb-worker
+20m         Normal    Pulled             pod/raftdb-0         Container image "raftdb:dev" already present on machine and can be accessed by the pod
+20m         Normal    Created            pod/raftdb-0         Container created
+20m         Normal    Killing            pod/raftdb-2         Stopping container raftdb
+20m         Normal    Started            pod/raftdb-2         Container started
+20m         Normal    Created            pod/raftdb-2         Container created
+20m         Normal    Pulled             pod/raftdb-2         Container image "raftdb:dev" already present on machine and can be accessed by the pod
+20m         Normal    Scheduled          pod/raftdb-2         Successfully assigned raftdb/raftdb-2 to raftdb-worker3
+19m         Normal    Pulled             pod/raftdb-0         Container image "raftdb:dev" already present on machine and can be accessed by the pod
+19m         Normal    Scheduled          pod/raftdb-0         Successfully assigned raftdb/raftdb-0 to raftdb-worker
+19m         Normal    Killing            pod/raftdb-0         Stopping container raftdb
+19m         Normal    Started            pod/raftdb-0         Container started
+19m         Normal    Created            pod/raftdb-0         Container created
+19m         Normal    Killing            pod/raftdb-1         Stopping container raftdb
+19m         Normal    Scheduled          pod/raftdb-1         Successfully assigned raftdb/raftdb-1 to raftdb-worker2
+19m         Normal    Created            pod/raftdb-1         Container created
+19m         Normal    Pulled             pod/raftdb-1         Container image "raftdb:dev" already present on machine and can be accessed by the pod
+19m         Normal    Started            pod/raftdb-1         Container started
+18m         Normal    Scheduled          pod/raftdb-1         Successfully assigned raftdb/raftdb-1 to raftdb-worker2
+18m         Normal    Started            pod/raftdb-2         Container started
+18m         Normal    Killing            pod/raftdb-1         Stopping container raftdb
+18m         Normal    Created            pod/raftdb-1         Container created
+18m         Normal    Pulled             pod/raftdb-1         Container image "raftdb:dev" already present on machine and can be accessed by the pod
+18m         Normal    Started            pod/raftdb-1         Container started
+18m         Normal    Killing            pod/raftdb-2         Stopping container raftdb
+18m         Normal    Scheduled          pod/raftdb-2         Successfully assigned raftdb/raftdb-2 to raftdb-worker3
+18m         Normal    Pulled             pod/raftdb-2         Container image "raftdb:dev" already present on machine and can be accessed by the pod
+18m         Warning   Unhealthy          pod/raftdb-0         Readiness probe failed: HTTP probe failed with statuscode: 503
+18m         Normal    Created            pod/raftdb-2         Container created
+17m         Normal    Pulled             pod/raftdb-2         Container image "raftdb:dev" already present on machine and can be accessed by the pod
+17m         Normal    Killing            pod/raftdb-0         Stopping container raftdb
+17m         Normal    Pulled             pod/raftdb-0         Container image "raftdb:dev" already present on machine and can be accessed by the pod
+17m         Normal    Created            pod/raftdb-2         Container created
+17m         Normal    Scheduled          pod/raftdb-0         Successfully assigned raftdb/raftdb-0 to raftdb-worker
+17m         Normal    Scheduled          pod/raftdb-2         Successfully assigned raftdb/raftdb-2 to raftdb-worker3
+17m         Normal    Killing            pod/raftdb-2         Stopping container raftdb
+17m         Normal    Started            pod/raftdb-0         Container started
+17m         Normal    Created            pod/raftdb-0         Container created
+17m         Normal    Started            pod/raftdb-2         Container started
+15m         Normal    Killing            pod/raftdb-0         Stopping container raftdb
+15m         Normal    Pulled             pod/raftdb-0         Container image "raftdb:dev" already present on machine and can be accessed by the pod
+15m         Normal    Created            pod/raftdb-0         Container created
+15m         Normal    Scheduled          pod/raftdb-0         Successfully assigned raftdb/raftdb-0 to raftdb-worker
+15m         Normal    Started            pod/raftdb-0         Container started
+15m         Normal    SuccessfulCreate   statefulset/raftdb   Create Pod raftdb-0 in StatefulSet raftdb successful
+14m         Normal    Created            pod/raftdb-1         Container created
+14m         Normal    Pulled             pod/raftdb-1         Container image "raftdb:dev" already present on machine and can be accessed by the pod
+14m         Normal    Scheduled          pod/raftdb-1         Successfully assigned raftdb/raftdb-1 to raftdb-worker2
+14m         Normal    Killing            pod/raftdb-1         Stopping container raftdb
+14m         Normal    Started            pod/raftdb-1         Container started
+14m         Normal    Killing            pod/raftdb-0         Stopping container raftdb
+14m         Normal    Scheduled          pod/raftdb-0         Successfully assigned raftdb/raftdb-0 to raftdb-worker
+14m         Normal    Pulled             pod/raftdb-0         Container image "raftdb:dev" already present on machine and can be accessed by the pod
+14m         Normal    Started            pod/raftdb-0         Container started
+14m         Normal    Created            pod/raftdb-0         Container created
+13m         Normal    Killing            pod/raftdb-0         Stopping container raftdb
+13m         Normal    Scheduled          pod/raftdb-0         Successfully assigned raftdb/raftdb-0 to raftdb-worker
+13m         Normal    Scheduled          pod/raftdb-2         Successfully assigned raftdb/raftdb-2 to raftdb-worker3
+13m         Normal    Killing            pod/raftdb-2         Stopping container raftdb
+13m         Normal    Pulled             pod/raftdb-2         Container image "raftdb:dev" already present on machine and can be accessed by the pod
+13m         Normal    Created            pod/raftdb-2         Container created
+13m         Warning   Unhealthy          pod/raftdb-1         Readiness probe failed: HTTP probe failed with statuscode: 503
+13m         Normal    Pulled             pod/raftdb-0         Container image "raftdb:dev" already present on machine and can be accessed by the pod
+13m         Normal    Created            pod/raftdb-0         Container created
+13m         Normal    Started            pod/raftdb-0         Container started
+13m         Normal    Started            pod/raftdb-2         Container started
+13m         Normal    Killing            pod/raftdb-0         Stopping container raftdb
+13m         Normal    Pulled             pod/raftdb-2         Container image "raftdb:dev" already present on machine and can be accessed by the pod
+13m         Normal    Created            pod/raftdb-0         Container created
+13m         Normal    Started            pod/raftdb-0         Container started
+13m         Normal    Killing            pod/raftdb-2         Stopping container raftdb
+13m         Normal    Created            pod/raftdb-2         Container created
+13m         Normal    Started            pod/raftdb-2         Container started
+13m         Normal    Pulled             pod/raftdb-0         Container image "raftdb:dev" already present on machine and can be accessed by the pod
+13m         Normal    Scheduled          pod/raftdb-2         Successfully assigned raftdb/raftdb-2 to raftdb-worker3
+13m         Normal    Scheduled          pod/raftdb-0         Successfully assigned raftdb/raftdb-0 to raftdb-worker
+12m         Normal    Killing            pod/raftdb-0         Stopping container raftdb
+12m         Normal    Started            pod/raftdb-0         Container started
+12m         Normal    Created            pod/raftdb-0         Container created
+12m         Normal    Pulled             pod/raftdb-0         Container image "raftdb:dev" already present on machine and can be accessed by the pod
+12m         Normal    Scheduled          pod/raftdb-0         Successfully assigned raftdb/raftdb-0 to raftdb-worker
+12m         Normal    Scheduled          pod/raftdb-0         Successfully assigned raftdb/raftdb-0 to raftdb-worker
+12m         Normal    Killing            pod/raftdb-0         Stopping container raftdb
+12m         Normal    Killing            pod/raftdb-1         Stopping container raftdb
+12m         Normal    Scheduled          pod/raftdb-1         Successfully assigned raftdb/raftdb-1 to raftdb-worker2
+12m         Normal    Created            pod/raftdb-1         Container created
+12m         Normal    Created            pod/raftdb-0         Container created
+12m         Normal    Pulled             pod/raftdb-0         Container image "raftdb:dev" already present on machine and can be accessed by the pod
+12m         Normal    Started            pod/raftdb-0         Container started
+12m         Normal    Pulled             pod/raftdb-1         Container image "raftdb:dev" already present on machine and can be accessed by the pod
+12m         Normal    Started            pod/raftdb-1         Container started
+9m39s       Normal    Killing            pod/raftdb-1         Stopping container raftdb
+9m38s       Normal    Started            pod/raftdb-1         Container started
+9m38s       Normal    SuccessfulCreate   statefulset/raftdb   Create Pod raftdb-1 in StatefulSet raftdb successful
+9m38s       Normal    Scheduled          pod/raftdb-1         Successfully assigned raftdb/raftdb-1 to raftdb-worker2
+9m38s       Normal    Pulled             pod/raftdb-1         Container image "raftdb:dev" already present on machine and can be accessed by the pod
+9m38s       Normal    Created            pod/raftdb-1         Container created
+9m5s        Normal    Killing            pod/raftdb-1         Stopping container raftdb
+9m5s        Normal    Pulled             pod/raftdb-1         Container image "raftdb:dev" already present on machine and can be accessed by the pod
+9m5s        Normal    Started            pod/raftdb-2         Container started
+9m5s        Normal    Pulled             pod/raftdb-2         Container image "raftdb:dev" already present on machine and can be accessed by the pod
+9m5s        Normal    Killing            pod/raftdb-2         Stopping container raftdb
+9m5s        Normal    Scheduled          pod/raftdb-2         Successfully assigned raftdb/raftdb-2 to raftdb-worker3
+9m5s        Normal    Created            pod/raftdb-1         Container created
+9m5s        Normal    Scheduled          pod/raftdb-1         Successfully assigned raftdb/raftdb-1 to raftdb-worker2
+9m5s        Normal    Started            pod/raftdb-1         Container started
+9m5s        Normal    Created            pod/raftdb-2         Container created
+8m29s       Normal    Started            pod/raftdb-1         Container started
+8m29s       Normal    Created            pod/raftdb-1         Container created
+8m29s       Normal    Pulled             pod/raftdb-1         Container image "raftdb:dev" already present on machine and can be accessed by the pod
+8m29s       Normal    Scheduled          pod/raftdb-1         Successfully assigned raftdb/raftdb-1 to raftdb-worker2
+8m29s       Normal    Killing            pod/raftdb-1         Stopping container raftdb
+7m31s       Warning   Unhealthy          pod/raftdb-0         Readiness probe failed: HTTP probe failed with statuscode: 503
+7m1s        Normal    Scheduled          pod/raftdb-0         Successfully assigned raftdb/raftdb-0 to raftdb-worker
+7m1s        Normal    Killing            pod/raftdb-0         Stopping container raftdb
+7m          Normal    Started            pod/raftdb-0         Container started
+7m          Normal    Created            pod/raftdb-0         Container created
+7m          Normal    Pulled             pod/raftdb-0         Container image "raftdb:dev" already present on machine and can be accessed by the pod
+6m28s       Normal    Killing            pod/raftdb-2         Stopping container raftdb
+6m27s       Normal    SuccessfulCreate   statefulset/raftdb   Create Pod raftdb-2 in StatefulSet raftdb successful
+6m27s       Normal    Scheduled          pod/raftdb-2         Successfully assigned raftdb/raftdb-2 to raftdb-worker3
+6m26s       Normal    Pulled             pod/raftdb-2         Container image "raftdb:dev" already present on machine and can be accessed by the pod
+6m26s       Normal    Created            pod/raftdb-2         Container created
+6m26s       Normal    Started            pod/raftdb-2         Container started
+5m54s       Normal    Killing            pod/raftdb-2         Stopping container raftdb
+5m54s       Normal    Scheduled          pod/raftdb-2         Successfully assigned raftdb/raftdb-2 to raftdb-worker3
+5m54s       Normal    Killing            pod/raftdb-1         Stopping container raftdb
+5m53s       Normal    Created            pod/raftdb-1         Container created
+5m53s       Normal    Pulled             pod/raftdb-1         Container image "raftdb:dev" already present on machine and can be accessed by the pod
+5m53s       Normal    Started            pod/raftdb-1         Container started
+5m53s       Warning   Unhealthy          pod/raftdb-0         Readiness probe failed: HTTP probe failed with statuscode: 503
+5m53s       Normal    Scheduled          pod/raftdb-1         Successfully assigned raftdb/raftdb-1 to raftdb-worker2
+5m53s       Normal    Started            pod/raftdb-2         Container started
+5m53s       Normal    Created            pod/raftdb-2         Container created
+5m53s       Normal    Pulled             pod/raftdb-2         Container image "raftdb:dev" already present on machine and can be accessed by the pod
+5m20s       Normal    Killing            pod/raftdb-0         Stopping container raftdb
+5m20s       Normal    Scheduled          pod/raftdb-0         Successfully assigned raftdb/raftdb-0 to raftdb-worker
+5m19s       Normal    Started            pod/raftdb-0         Container started
+5m19s       Normal    Pulled             pod/raftdb-0         Container image "raftdb:dev" already present on machine and can be accessed by the pod
+5m19s       Normal    Created            pod/raftdb-0         Container created
+4m46s       Normal    Created            pod/raftdb-1         Container created
+4m46s       Normal    Started            pod/raftdb-1         Container started
+4m46s       Normal    Created            pod/raftdb-0         Container created
+4m46s       Normal    Pulled             pod/raftdb-0         Container image "raftdb:dev" already present on machine and can be accessed by the pod
+4m46s       Normal    Scheduled          pod/raftdb-0         Successfully assigned raftdb/raftdb-0 to raftdb-worker
+4m46s       Normal    Killing            pod/raftdb-0         Stopping container raftdb
+4m46s       Normal    Killing            pod/raftdb-1         Stopping container raftdb
+4m46s       Normal    Started            pod/raftdb-0         Container started
+4m46s       Normal    Scheduled          pod/raftdb-1         Successfully assigned raftdb/raftdb-1 to raftdb-worker2
+4m46s       Normal    Pulled             pod/raftdb-1         Container image "raftdb:dev" already present on machine and can be accessed by the pod
+4m13s       Normal    Scheduled          pod/raftdb-0         Successfully assigned raftdb/raftdb-0 to raftdb-worker
+4m13s       Normal    Started            pod/raftdb-0         Container started
+4m13s       Normal    Created            pod/raftdb-0         Container created
+4m13s       Normal    Pulled             pod/raftdb-0         Container image "raftdb:dev" already present on machine and can be accessed by the pod
+4m13s       Normal    Killing            pod/raftdb-0         Stopping container raftdb

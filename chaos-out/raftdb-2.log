@@ -1,0 +1,14 @@
+raftdb entrypoint: id=3 peers=1=raftdb-0.raftdb.raftdb.svc.cluster.local:6001,2=raftdb-1.raftdb.raftdb.svc.cluster.local:6001 known= join=no tls=off authz=off
+2026-12-23T15:18:26.497925Z  INFO raftdb_log::events: node starting event="node_started" node=3 bind=0.0.0.0:6001 peers=2,1 data_dir=/data engine=lsm join=false
+2026-12-23T15:18:26.497956Z  INFO raftdb_log::events: serving /metrics, /healthz and /readyz event="metrics_listening" node=3 addr=0.0.0.0:9100
+2026-12-23T15:18:27.101393Z  WARN raftdb_log::events: outbound RPC to a peer failed event="peer_unreachable" node=3 peer=2 error=The service is currently unavailable: error trying to connect: dns error: failed to lookup address information: Name or service not known suppressed=0
+2026-12-23T15:18:27.104995Z  INFO raftdb_log::events: became leader event="became_leader" node=3 term=38
+2026-12-23T15:18:59.199665Z  WARN raftdb_log::events: outbound RPC to a peer failed event="peer_unreachable" node=3 peer=1 error=The service is currently unavailable: error trying to connect: tcp connect error: Connection refused (os error 111) suppressed=0
+2026-12-23T15:19:33.206768Z  WARN raftdb_log::events: outbound RPC to a peer failed event="peer_unreachable" node=3 peer=1 error=The service is currently unavailable: error trying to connect: dns error: failed to lookup address information: Name or service not known suppressed=14
+2026-12-23T15:19:33.223355Z  WARN raftdb_log::events: outbound RPC to a peer failed event="peer_unreachable" node=3 peer=2 error=The service is currently unavailable: error trying to connect: dns error: failed to lookup address information: Name or service not known suppressed=4
+2026-12-23T15:20:06.388166Z  WARN raftdb_log::events: outbound RPC to a peer failed event="peer_unreachable" node=3 peer=1 error=The service is currently unavailable: error trying to connect: dns error: failed to lookup address information: Name or service not known suppressed=5
+2026-12-23T15:20:41.556478Z  WARN raftdb_log::events: outbound RPC to a peer failed event="peer_unreachable" node=3 peer=1 error=no reply within 2s suppressed=5
+2026-12-23T15:21:36.567215Z  WARN raftdb_log::events: outbound RPC to a peer failed event="peer_unreachable" node=3 peer=1 error=no reply within 2s suppressed=168
+2026-12-23T15:22:54.678073Z  WARN raftdb_log::events: node loop stall event="diag_stall" node=3 what=tick_late millis=25003
+2026-12-23T15:22:54.682493Z  WARN h2::proto::streams::recv: recv_reset; remotely-reset pending-accept streams reached limit (20)
+2026-12-23T15:22:54.689102Z  INFO raftdb_log::events: stepped down from leader event="stepped_down" node=3 term=39

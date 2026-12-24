@@ -1,0 +1,3 @@
+raftdb entrypoint: id=2 peers=1=raftdb-0.raftdb.raftdb.svc.cluster.local:6001,3=raftdb-2.raftdb.raftdb.svc.cluster.local:6001 known= join=no tls=off authz=off
+2026-12-23T15:19:33.588894Z  INFO raftdb_log::events: node starting event="node_started" node=2 bind=0.0.0.0:6001 peers=3,1 data_dir=/data engine=lsm join=false
+2026-12-23T15:19:33.588976Z  INFO raftdb_log::events: serving /metrics, /healthz and /readyz event="metrics_listening" node=2 addr=0.0.0.0:9100

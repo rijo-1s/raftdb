@@ -1,0 +1,186 @@
+14:22:54 chaos soak: duration=3600s interval=30s seed=12317 workers=3
+14:23:05 ACTION force kill raftdb-1
+14:23:08 recovered after action 1 (elapsed 3s)
+14:23:38 ACTION graceful delete raftdb-1
+14:23:42 recovered after action 2 (elapsed 37s)
+14:24:12 ACTION graceful delete raftdb-1
+14:24:16 recovered after action 3 (elapsed 71s)
+14:24:46 ACTION force kill raftdb-0
+14:24:49 recovered after action 4 (elapsed 104s)
+14:25:19 ACTION force kill raftdb-2 and raftdb-0 together (quorum lost)
+14:25:23 recovered after action 5 (elapsed 138s)
+14:25:53 ACTION force kill raftdb-0 and raftdb-1 together (quorum lost)
+14:25:56 recovered after action 6 (elapsed 171s)
+14:26:26 ACTION graceful delete raftdb-1
+14:26:29 recovered after action 7 (elapsed 204s)
+14:26:59 ACTION graceful delete raftdb-0
+14:27:04 recovered after action 8 (elapsed 238s)
+14:27:34 ACTION force kill raftdb-2 and raftdb-1 together (quorum lost)
+14:27:37 recovered after action 9 (elapsed 272s)
+14:28:07 ACTION freeze node raftdb-worker for 25s
+14:28:32 recovered after action 10 (elapsed 327s)
+14:29:02 ACTION force kill raftdb-1
+14:29:05 recovered after action 11 (elapsed 360s)
+14:29:35 ACTION freeze node raftdb-worker for 25s
+14:30:00 recovered after action 12 (elapsed 415s)
+14:30:30 ACTION freeze node raftdb-worker3 for 25s
+14:30:55 recovered after action 13 (elapsed 470s)
+14:31:25 ACTION freeze node raftdb-worker for 25s
+14:31:50 recovered after action 14 (elapsed 525s)
+14:32:20 ACTION freeze node raftdb-worker2 for 25s
+14:32:45 recovered after action 15 (elapsed 580s)
+14:33:15 ACTION graceful delete raftdb-0
+14:33:20 recovered after action 16 (elapsed 615s)
+14:33:50 ACTION force kill raftdb-1
+14:33:53 recovered after action 17 (elapsed 648s)
+14:34:23 ACTION force kill raftdb-2
+14:34:26 recovered after action 18 (elapsed 681s)
+14:34:56 ACTION graceful delete raftdb-1
+14:35:00 recovered after action 19 (elapsed 715s)
+14:35:30 ACTION graceful delete raftdb-0
+14:35:34 recovered after action 20 (elapsed 749s)
+14:36:04 ACTION freeze node raftdb-worker3 for 25s
+14:36:29 recovered after action 21 (elapsed 804s)
+14:36:59 ACTION force kill raftdb-2 and raftdb-1 together (quorum lost)
+14:37:02 recovered after action 22 (elapsed 837s)
+14:37:32 ACTION freeze node raftdb-worker2 for 25s
+14:37:57 recovered after action 23 (elapsed 892s)
+14:38:27 ACTION graceful delete raftdb-1
+14:38:31 recovered after action 24 (elapsed 926s)
+14:39:01 ACTION force kill raftdb-2 and raftdb-1 together (quorum lost)
+14:39:05 recovered after action 25 (elapsed 960s)
+14:39:35 ACTION force kill raftdb-1
+14:39:38 recovered after action 26 (elapsed 993s)
+14:40:08 ACTION force kill raftdb-1
+14:40:11 recovered after action 27 (elapsed 1026s)
+14:40:41 ACTION force kill raftdb-1
+14:40:44 recovered after action 28 (elapsed 1059s)
+14:41:14 ACTION force kill raftdb-1
+14:41:20 recovered after action 29 (elapsed 1095s)
+14:41:50 ACTION graceful delete raftdb-1
+14:41:54 recovered after action 30 (elapsed 1129s)
+14:42:24 ACTION force kill raftdb-0
+14:42:30 recovered after action 31 (elapsed 1165s)
+14:43:00 ACTION force kill raftdb-0
+14:43:03 recovered after action 32 (elapsed 1198s)
+14:43:33 ACTION freeze node raftdb-worker3 for 25s
+14:43:59 recovered after action 33 (elapsed 1254s)
+14:44:29 ACTION force kill raftdb-1 and raftdb-2 together (quorum lost)
+14:44:35 recovered after action 34 (elapsed 1290s)
+14:45:05 ACTION force kill raftdb-2 and raftdb-1 together (quorum lost)
+14:45:08 recovered after action 35 (elapsed 1323s)
+14:45:38 ACTION freeze node raftdb-worker2 for 25s
+14:46:03 recovered after action 36 (elapsed 1378s)
+14:46:33 ACTION freeze node raftdb-worker for 25s
+14:46:58 recovered after action 37 (elapsed 1433s)
+14:47:28 ACTION freeze node raftdb-worker for 25s
+14:47:53 recovered after action 38 (elapsed 1488s)
+14:48:23 ACTION graceful delete raftdb-2
+14:48:27 recovered after action 39 (elapsed 1522s)
+14:48:57 ACTION freeze node raftdb-worker3 for 25s
+14:49:22 recovered after action 40 (elapsed 1577s)
+14:49:52 ACTION force kill raftdb-0
+14:49:58 recovered after action 41 (elapsed 1613s)
+14:50:28 ACTION graceful delete raftdb-0
+14:50:32 recovered after action 42 (elapsed 1647s)
+14:51:02 ACTION freeze node raftdb-worker for 25s
+14:51:27 recovered after action 43 (elapsed 1702s)
+14:51:57 ACTION graceful delete raftdb-1
+14:52:01 recovered after action 44 (elapsed 1736s)
+14:52:31 ACTION force kill raftdb-2 and raftdb-1 together (quorum lost)
+14:52:34 recovered after action 45 (elapsed 1769s)
+14:53:04 ACTION freeze node raftdb-worker3 for 25s
+14:53:29 recovered after action 46 (elapsed 1824s)
+14:53:59 ACTION graceful delete raftdb-0
+14:54:03 recovered after action 47 (elapsed 1858s)
+14:54:33 ACTION graceful delete raftdb-2
+14:54:36 recovered after action 48 (elapsed 1891s)
+14:55:06 ACTION graceful delete raftdb-0
+14:55:11 recovered after action 49 (elapsed 1926s)
+14:55:41 ACTION freeze node raftdb-worker for 25s
+14:56:06 recovered after action 50 (elapsed 1981s)
+14:56:36 ACTION graceful delete raftdb-1
+14:56:39 recovered after action 51 (elapsed 2014s)
+14:57:09 ACTION freeze node raftdb-worker2 for 25s
+14:57:34 recovered after action 52 (elapsed 2069s)
+14:58:04 ACTION graceful delete raftdb-0
+14:58:08 recovered after action 53 (elapsed 2103s)
+14:58:38 ACTION force kill raftdb-0 and raftdb-2 together (quorum lost)
+14:58:41 recovered after action 54 (elapsed 2136s)
+14:59:11 ACTION freeze node raftdb-worker3 for 25s
+14:59:36 recovered after action 55 (elapsed 2191s)
+15:00:06 ACTION force kill raftdb-0 and raftdb-2 together (quorum lost)
+15:00:10 recovered after action 56 (elapsed 2225s)
+15:00:40 ACTION freeze node raftdb-worker2 for 25s
+15:01:05 recovered after action 57 (elapsed 2280s)
+15:01:35 ACTION graceful delete raftdb-2
+15:01:39 recovered after action 58 (elapsed 2314s)
+15:02:09 ACTION graceful delete raftdb-0
+15:02:12 recovered after action 59 (elapsed 2347s)
+15:02:42 ACTION freeze node raftdb-worker2 for 25s
+15:03:07 recovered after action 60 (elapsed 2402s)
+15:03:37 ACTION force kill raftdb-0 and raftdb-2 together (quorum lost)
+15:03:41 recovered after action 61 (elapsed 2436s)
+15:04:11 ACTION force kill raftdb-2
+15:04:14 recovered after action 62 (elapsed 2469s)
+15:04:44 ACTION force kill raftdb-0
+15:04:47 recovered after action 63 (elapsed 2502s)
+15:05:17 ACTION graceful delete raftdb-1
+15:05:21 recovered after action 64 (elapsed 2536s)
+15:05:51 ACTION force kill raftdb-2 and raftdb-1 together (quorum lost)
+15:05:54 recovered after action 65 (elapsed 2569s)
+15:06:24 ACTION force kill raftdb-2 and raftdb-0 together (quorum lost)
+15:06:27 recovered after action 66 (elapsed 2602s)
+15:06:57 ACTION freeze node raftdb-worker3 for 25s
+15:07:22 recovered after action 67 (elapsed 2657s)
+15:07:52 ACTION freeze node raftdb-worker2 for 25s
+15:08:17 recovered after action 68 (elapsed 2712s)
+15:08:47 ACTION graceful delete raftdb-0
+15:08:51 recovered after action 69 (elapsed 2746s)
+15:09:21 ACTION force kill raftdb-1
+15:09:24 recovered after action 70 (elapsed 2779s)
+15:09:54 ACTION force kill raftdb-0
+15:09:57 recovered after action 71 (elapsed 2812s)
+15:10:27 ACTION force kill raftdb-2 and raftdb-0 together (quorum lost)
+15:10:34 recovered after action 72 (elapsed 2849s)
+15:11:04 ACTION force kill raftdb-2 and raftdb-0 together (quorum lost)
+15:11:10 recovered after action 73 (elapsed 2885s)
+15:11:40 ACTION force kill raftdb-0
+15:11:46 recovered after action 74 (elapsed 2921s)
+15:12:16 ACTION force kill raftdb-1 and raftdb-0 together (quorum lost)
+15:12:19 recovered after action 75 (elapsed 2954s)
+15:12:49 ACTION freeze node raftdb-worker for 25s
+15:13:14 recovered after action 76 (elapsed 3009s)
+15:13:44 ACTION freeze node raftdb-worker2 for 25s
+15:14:10 recovered after action 77 (elapsed 3065s)
+15:14:40 ACTION graceful delete raftdb-1
+15:14:44 recovered after action 78 (elapsed 3099s)
+15:15:14 ACTION force kill raftdb-1 and raftdb-2 together (quorum lost)
+15:15:20 recovered after action 79 (elapsed 3135s)
+15:15:50 ACTION force kill raftdb-1
+15:15:53 recovered after action 80 (elapsed 3168s)
+15:16:23 ACTION freeze node raftdb-worker for 25s
+15:16:48 recovered after action 81 (elapsed 3223s)
+15:17:18 ACTION force kill raftdb-0
+15:17:21 recovered after action 82 (elapsed 3256s)
+15:17:51 ACTION graceful delete raftdb-2
+15:17:55 recovered after action 83 (elapsed 3290s)
+15:18:25 ACTION force kill raftdb-2 and raftdb-1 together (quorum lost)
+15:18:29 recovered after action 84 (elapsed 3324s)
+15:18:59 ACTION graceful delete raftdb-0
+15:19:03 recovered after action 85 (elapsed 3358s)
+15:19:33 ACTION force kill raftdb-1 and raftdb-0 together (quorum lost)
+15:19:36 recovered after action 86 (elapsed 3391s)
+15:20:06 ACTION force kill raftdb-0
+15:20:09 recovered after action 87 (elapsed 3424s)
+15:20:39 ACTION freeze node raftdb-worker for 25s
+15:21:04 recovered after action 88 (elapsed 3479s)
+15:21:34 ACTION freeze node raftdb-worker for 25s
+15:21:59 recovered after action 89 (elapsed 3534s)
+15:22:29 ACTION freeze node raftdb-worker3 for 25s
+15:22:54 recovered after action 90 (elapsed 3589s)
+15:23:24 stopping writer
+15:23:28 writer: acknowledged=14879 not-acknowledged=0 chaos-actions=90
+15:23:28 verifying that every acknowledged write reads back
+verified=14879 missing=0
+15:24:19 PASS
